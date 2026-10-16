@@ -1,0 +1,20 @@
+{
+  // Cloudflare Worker settings. Passwords are NOT here: they are set as Secrets in the dashboard.
+  "name": "niro-stories",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // the KV storage with stickers and templates; never remove this, or the app stops seeing its data
+  "kv_namespaces": [
+    { "binding": "STORE", "id": "9d17692acc674eee84f1990b58c15cb9" }
+  ],
+  "vars": {
+    "APP_USER": "niro"
+  },
+  // keep variables added in the dashboard when a new version is deployed
+  "keep_vars": true
+}
