@@ -46,7 +46,12 @@ header .btn.ghost{padding-inline:8px}
 .btn.warn{color:var(--danger)}
 
 .stage{position:relative;min-height:0;display:grid;place-items:center;background:var(--stage);overflow:hidden}
-canvas#cv{touch-action:none;display:block;border-radius:10px;box-shadow:0 0 0 1px #262626}
+.zoombar{position:absolute;z-index:2;right:10px;bottom:10px;display:flex;gap:2px;padding:3px;background:rgba(20,20,20,.88);border:1px solid #2a2a2a;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.zoombar button{border:0;background:none;color:#f4f4f4;height:34px;min-width:34px;border-radius:999px;display:grid;place-items:center;padding:0 8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.zoombar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zoombar button[aria-pressed="true"]{background:#f4f4f4;color:#0a0a0a}
+.zoombar .zval{min-width:52px}
+canvas#cv{touch-action:none;display:block;position:absolute;inset:0;width:100%;height:100%;cursor:default}
 
 .ctx{display:flex;gap:6px;overflow-x:auto;padding-block:8px;min-height:52px;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
 .ctx::-webkit-scrollbar{display:none}
@@ -57,7 +62,7 @@ canvas#cv{touch-action:none;display:block;border-radius:10px;box-shadow:0 0 0 1p
 .cbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .cbtn.del{color:var(--danger)}
 
-.drawer{background:var(--surface);display:grid;grid-template-rows:auto minmax(0,1fr);height:min(300px, 42vh)}
+.drawer{background:var(--surface);display:grid;grid-template-rows:auto minmax(0,1fr);height:max(190px, calc(40vh - 52px))}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
 .tab{flex:1;border:0;background:none;padding:11px 2px 10px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em;position:relative}
 .tab[aria-selected="true"]{color:var(--ink)}
@@ -180,7 +185,13 @@ header .btn.armed .lbltxt{display:inline!important}
     <button class="btn primary" id="btnExport">Сохранить</button>
   </header>
 
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Холст сторис"></canvas></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Холст сторис"></canvas>
+    <div class="zoombar" role="group" aria-label="Масштаб холста">
+      <button id="zOut" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zReset" class="zval" aria-label="Показать целиком">100%</button>
+      <button id="zIn" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="zHand" aria-label="Двигать холст" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+    </div></div>
 
   <div class="ctx gut" id="ctx"></div>
 
@@ -448,7 +459,8 @@ function drawLayer(c, L, exporting, pool){
   }
   c.restore();
 }
-const handleR = () => 22 * W / cssW;
+const upx = () => 1 / (V.f * V.z);
+const handleR = () => 22 * upx();
 function handlesFor(L){
   if (!L) return [];
   const hs = [], w = L.w/2, h = L.h/2;
@@ -460,7 +472,7 @@ function handlesFor(L){
 }
 function drawSelection(c){
   const L = S.sel; if (!L || !S.layers.includes(L)) return;
-  const u = W / cssW;
+  const u = upx();
   c.save(); c.translate(L.x, L.y); c.rotate(L.rot);
   c.lineWidth = 2*u; c.strokeStyle = '#ffffff'; c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=4*u; c.setLineDash(L.type==='photo' && (L.locked || S.inner) ? [8*u,6*u] : []);
   c.strokeRect(-L.w/2, -L.h/2, L.w, L.h); c.setLineDash([]); c.shadowBlur=0;
@@ -479,24 +491,35 @@ function drawSelection(c){
     if (S.guide.v){ c.beginPath(); c.moveTo(W/2,0); c.lineTo(W/2,H); c.stroke(); }
     if (S.guide.h){ c.beginPath(); c.moveTo(0,H/2); c.lineTo(W,H/2); c.stroke(); } c.restore(); }
 }
-function render(c, k, exporting){
-  c.setTransform(k,0,0,k,0,0);
+/* View: the whole story (artboard) sits on the stage and can be zoomed and moved like in design editors.
+   f = fit scale (css px per story px at 100%), z = zoom, ox/oy = artboard top-left on the stage in css px. */
+const V = { f:.2, z:1, ox:0, oy:0, sw:300, sh:500, dpr:1, hand:false };
+function drawScene(c, exporting){
   c.fillStyle = S.bg; c.fillRect(0,0,W,H);
   if (S.bgImg){ const b = S.bgImg, z = Math.max(W/b.w, H/b.h); c.drawImage(b.src, (W - b.w*z)/2, (H - b.h*z)/2, b.w*z, b.h*z);
     if (S.bgDim){ c.fillStyle = `rgba(0,0,0,${S.bgDim/100})`; c.fillRect(0,0,W,H); } }
   for (const L of S.layers) drawLayer(c, L, exporting);
-  if (!exporting) drawSelection(c);
 }
-function loop(){ if (dirty){ dirty=false; render(ctx, cv.width/W, false); } requestAnimationFrame(loop); }
-
+function render(c, k, exporting){
+  if (exporting){ c.setTransform(k,0,0,k,0,0); drawScene(c, true); return; }
+  c.setTransform(k,0,0,k,0,0); c.fillStyle = '#000'; c.fillRect(0,0,V.sw,V.sh);
+  const s = V.f * V.z;
+  c.save(); c.translate(V.ox, V.oy); c.scale(s, s);
+  c.save(); rr(c, 0, 0, W, H, 10/s); c.clip(); drawScene(c, false); c.restore();
+  c.lineWidth = 1/s; c.strokeStyle = '#2a2a2a'; rr(c, 0, 0, W, H, 10/s); c.stroke();
+  drawSelection(c);
+  c.restore();
+}
+function loop(){ if (dirty){ dirty=false; render(ctx, V.dpr, false); } requestAnimationFrame(loop); }
+function centerView(){ V.ox = (V.sw - W*V.f*V.z)/2; V.oy = (V.sh - H*V.f*V.z)/2; }
 function resize(){
   const st = $('#stage').getBoundingClientRect(); const pad = 24;
-  const aw = st.width - pad, ah = st.height - pad;
-  let h = Math.min(ah, aw*16/9); let w = h*9/16;
-  cssW = Math.max(120, w);
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.style.width = cssW + 'px'; cv.style.height = cssW*16/9 + 'px';
-  cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssW*16/9*dpr);
+  V.sw = Math.max(1, st.width); V.sh = Math.max(1, st.height);
+  V.f = Math.max(.05, Math.min((V.sw - pad)/W, (V.sh - pad)/H));
+  cssW = W * V.f;
+  V.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(V.sw*V.dpr); cv.height = Math.round(V.sh*V.dpr);
+  if (V.z === 1) centerView(); else clampView();
   dirty = true;
 }
 new ResizeObserver(resize).observe($('#stage'));
@@ -515,7 +538,29 @@ function hitHandle(p){
   for (const hd of handlesFor(L)) if (Math.hypot(q.x-hd.x, q.y-hd.y) <= r*1.15) return hd.k;
   return null;
 }
-const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left)*W/r.width, y: (e.clientY - r.top)*H/r.height }; };
+const pt = e => { const r = cv.getBoundingClientRect(), s = V.f * V.z;
+  return { x: (e.clientX - r.left - V.ox) / s, y: (e.clientY - r.top - V.oy) / s }; };
+const C = new Map();
+function clampView(){
+  V.z = Math.min(6, Math.max(.5, V.z));
+  const aw = W*V.f*V.z, ah = H*V.f*V.z, keep = 60; // always leave a piece of the story on screen
+  V.ox = Math.min(V.sw - keep, Math.max(keep - aw, V.ox));
+  V.oy = Math.min(V.sh - keep, Math.max(keep - ah, V.oy));
+}
+function zoomAt(cx, cy, ds){
+  const r = cv.getBoundingClientRect(); const px = cx - r.left, py = cy - r.top;
+  const lx = (px - V.ox) / (V.f*V.z), ly = (py - V.oy) / (V.f*V.z);
+  V.z = Math.min(6, Math.max(.5, V.z*ds));
+  V.ox = px - lx*V.f*V.z; V.oy = py - ly*V.f*V.z; clampView(); syncZoom(); dirty = true;
+}
+function panBy(dx, dy){ V.ox += dx; V.oy += dy; clampView(); dirty = true; }
+function zoomStep(ds){ const r = cv.getBoundingClientRect(); zoomAt(r.left + r.width/2, r.top + r.height/2, ds); }
+function syncZoom(){ $('#zReset').textContent = Math.round(V.z*100) + '%'; $('#zHand').hidden = V.z <= 1.001; if (V.z <= 1.001 && V.hand){ V.hand = false; } $('#zHand').setAttribute('aria-pressed', String(V.hand)); }
+function twoClient(){ const [a, b] = [...C.values()]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d: Math.hypot(b.x-a.x, b.y-a.y) }; }
+$('#zIn').onclick = () => zoomStep(1.5);
+$('#zOut').onclick = () => zoomStep(1/1.5);
+$('#zReset').onclick = () => { V.z = 1; centerView(); syncZoom(); dirty = true; };
+$('#zHand').onclick = () => { V.hand = !V.hand; syncZoom(); };
 const P = new Map(); let G = null;
 
 function modeFor(L){ return L.type==='photo' ? ((L.locked || S.inner) ? 'inner' : 'frame') : 'move'; }
@@ -535,7 +580,7 @@ function transform(L, mode, d, ds, dr, c){
 }
 function snap(L){
   S.guide = null; if (G?.kind!=='move' && G?.kind!=='frame') return;
-  const t = 14 * W / cssW * .6; const g = {};
+  const t = 14 * upx() * .6; const g = {};
   if (Math.abs(L.x - W/2) < t){ L.x = W/2; g.v = true; }
   if (Math.abs(L.y - H/2) < t){ L.y = H/2; g.h = true; }
   if (g.v || g.h) S.guide = g;
@@ -552,24 +597,32 @@ function edgeDrag(L, k, d){
 function twoInfo(){ const [a, b] = [...P.values()]; return { c:{x:(a.x+b.x)/2, y:(a.y+b.y)/2}, d: Math.hypot(b.x-a.x, b.y-a.y), a: Math.atan2(b.y-a.y, b.x-a.x) }; }
 
 cv.addEventListener('pointerdown', e => {
-  cv.setPointerCapture(e.pointerId); const p = pt(e); P.set(e.pointerId, p);
+  cv.setPointerCapture(e.pointerId); const p = pt(e); P.set(e.pointerId, p); C.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (G?.kind === 'view'){ if (C.size === 2) G.two = twoClient(); return; }
+  if (P.size === 1 && V.hand){ G = { kind:'view', last:{ x:e.clientX, y:e.clientY }, moved:false }; return; }
   if (P.size === 1){
     const hk = hitHandle(p);
     if (hk === 'del'){ removeLayer(S.sel); G = null; return; }
     if (hk){ G = { kind: hk, L: S.sel, last: p, start: p, moved: true }; return; }
     const L = hitLayer(p); const was = S.sel === L;
     select(L);
-    G = L ? { kind: modeFor(L), L, last: p, start: p, moved: false, was, t: performance.now() } : null;
+    G = L ? { kind: modeFor(L), L, last: p, start: p, moved: false, was, t: performance.now() } : { kind:'view', last:{ x:e.clientX, y:e.clientY }, moved:false };
   } else if (P.size === 2 && G?.L){ G.two = twoInfo(); G.moved = true; if (G.kind[0]==='e' || G.kind==='rs') G.kind = modeFor(G.L); }
 });
 cv.addEventListener('pointermove', e => {
-  if (!P.has(e.pointerId)) return; const p = pt(e); P.set(e.pointerId, p);
+  if (!P.has(e.pointerId)) return; C.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (G?.kind === 'view'){
+    if (C.size >= 2 && G.two){ const n = twoClient(); zoomAt(n.x, n.y, n.d / G.two.d); panBy(n.x - G.two.x, n.y - G.two.y); G.two = n; G.moved = true; }
+    else if (C.size === 1){ const c = C.get(e.pointerId); panBy(c.x - G.last.x, c.y - G.last.y); G.last = c; G.moved = true; }
+    P.set(e.pointerId, pt(e)); return;
+  }
+  const p = pt(e); P.set(e.pointerId, p);
   if (!G) return; const L = G.L;
   if (P.size >= 2 && G.two){
     const n = twoInfo(); transform(L, G.kind, {x:n.c.x-G.two.c.x, y:n.c.y-G.two.c.y}, n.d/G.two.d, n.a-G.two.a, G.two.c); G.two = n; snap(L);
   } else if (P.size === 1){
     const d = {x: p.x-G.last.x, y: p.y-G.last.y};
-    if (!G.moved && Math.hypot(p.x-G.start.x, p.y-G.start.y) < 8*W/cssW) return;
+    if (!G.moved && Math.hypot(p.x-G.start.x, p.y-G.start.y) < 8*upx()) return;
     G.moved = true;
     if (G.kind==='rs'){ const v0 = {x:G.last.x-L.x, y:G.last.y-L.y}, v1 = {x:p.x-L.x, y:p.y-L.y};
       const ds = Math.hypot(v1.x,v1.y)/Math.max(1,Math.hypot(v0.x,v0.y)); const dr = Math.atan2(v1.y,v1.x)-Math.atan2(v0.y,v0.x);
@@ -581,15 +634,17 @@ cv.addEventListener('pointermove', e => {
   dirty = true;
 });
 function endPointer(e){
-  if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
-  if (P.size === 1 && G){ G.two = null; G.last = [...P.values()][0]; return; }
+  if (!P.has(e.pointerId)) return; P.delete(e.pointerId); C.delete(e.pointerId);
+  if (P.size === 1 && G){ G.two = null; G.last = G.kind === 'view' ? [...C.values()][0] : [...P.values()][0]; return; }
   if (P.size === 0){
     if (G && !G.moved && G.L){ onTap(G.L, G.was); }
     G = null; S.guide = null; dirty = true; refreshCtx();
   }
 }
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
-cv.addEventListener('wheel', e => { const L = S.sel; if (!L) return; e.preventDefault();
+cv.addEventListener('wheel', e => { const L = S.sel;
+  if (e.ctrlKey || !L){ e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY*.002)); return; }
+  e.preventDefault();
   const ds = Math.exp(-e.deltaY*.0015); transform(L, modeFor(L), {x:0,y:0}, ds, 0, pt(e)); dirty = true; }, {passive:false});
 cv.addEventListener('dblclick', e => { const L = S.sel; if (L?.type==='photo' && !L.locked){ S.inner = !S.inner; refreshCtx(); dirty = true; } });
 
