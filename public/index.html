@@ -46,6 +46,11 @@ header .btn.ghost{padding-inline:8px}
 .btn.warn{color:var(--danger)}
 
 .stage{position:relative;min-height:0;display:grid;place-items:center;background:var(--stage);overflow:hidden}
+.drawbar{position:absolute;z-index:2;left:10px;top:10px;display:flex;gap:2px;padding:3px;background:rgba(20,20,20,.88);border:1px solid #2a2a2a;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.drawbar button{border:0;background:none;color:#f4f4f4;height:34px;min-width:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:12.5px;font-weight:600}
+.drawbar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drawbar button[aria-pressed="true"]{background:#f4f4f4;color:#0a0a0a}
+.drawbar .done{background:#f4f4f4;color:#0a0a0a}
 .zoombar{position:absolute;z-index:2;right:10px;bottom:10px;display:flex;gap:2px;padding:3px;background:rgba(20,20,20,.88);border:1px solid #2a2a2a;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .zoombar button{border:0;background:none;color:#f4f4f4;height:34px;min-width:34px;border-radius:999px;display:grid;place-items:center;padding:0 8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .zoombar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -64,7 +69,7 @@ canvas#cv{touch-action:none;display:block;position:absolute;inset:0;width:100%;h
 
 .drawer{background:var(--surface);display:grid;grid-template-rows:auto minmax(0,1fr);height:max(190px, calc(40vh - 52px))}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
-.tab{flex:1;border:0;background:none;padding:11px 2px 10px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em;position:relative}
+.tab{flex:1;border:0;background:none;padding:11px 1px 10px;font-size:11.5px;min-width:0;font-weight:700;color:var(--muted);letter-spacing:.02em;position:relative}
 .tab[aria-selected="true"]{color:var(--ink)}
 .tab[aria-selected="true"]::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
 .pane{overflow-y:auto;padding-block:12px 16px;display:flex;flex-direction:column;gap:12px}
@@ -75,6 +80,14 @@ canvas#cv{touch-action:none;display:block;position:absolute;inset:0;width:100%;h
 .seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--muted)}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .seg.wrap{flex-wrap:wrap;border-radius:18px}
+.seg .ai{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#alignSeg button{padding:7px 16px}
+.cslider{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.cslider input{width:96px}
+.cswatch{flex:none;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+.cswatch button{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);padding:0}
+.cswatch button.on{outline:2px solid var(--accent);outline-offset:2px}
+.cbtn.accent{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .presets{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
 .preset{flex:none;border:2px solid transparent;background:var(--chip);border-radius:10px;padding:5px;width:58px}
 .preset.on{border-color:var(--accent)}
@@ -92,6 +105,12 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .stk img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
 .stk.add{border:2px dashed var(--line);background:none;font-size:26px;font-weight:500;color:var(--accent)}
 .stk .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center;line-height:1}
+.bgrid{display:flex;gap:10px;overflow-x:auto;padding:8px 8px 4px 2px;scrollbar-width:thin;flex-shrink:0}
+.bgt{position:relative;flex:none;width:64px;aspect-ratio:9/16;border-radius:10px;border:2px solid transparent;background:#1b1b1b;padding:0;overflow:visible}
+.bgt img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.bgt.on{border-color:var(--accent)}
+.bgt .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center;line-height:1}
+.bgempty{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 .note{font-size:12px;color:var(--muted);line-height:1.45;max-width:60ch}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 
@@ -186,6 +205,11 @@ header .btn.armed .lbltxt{display:inline!important}
   </header>
 
   <div class="stage" id="stage"><canvas id="cv" aria-label="Холст сторис"></canvas>
+    <div class="drawbar" id="drawbar" hidden>
+      <button id="dUndo" aria-label="Отменить линию"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="dErase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8H7Z"/><path d="M10 21h11"/></svg><span>Ластик</span></button>
+      <button id="dDone" class="done">Готово</button>
+    </div>
     <div class="zoombar" role="group" aria-label="Масштаб холста">
       <button id="zOut" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       <button id="zReset" class="zval" aria-label="Показать целиком">100%</button>
@@ -200,6 +224,7 @@ header .btn.armed .lbltxt{display:inline!important}
       <button class="tab" role="tab" data-tab="layout" aria-selected="true">Макет</button>
       <button class="tab" role="tab" data-tab="stickers" aria-selected="false">Стикеры</button>
       <button class="tab" role="tab" data-tab="text" aria-selected="false">Текст</button>
+      <button class="tab" role="tab" data-tab="draw" aria-selected="false">Рисунок</button>
       <button class="tab" role="tab" data-tab="bg" aria-selected="false">Фон</button>
     </div>
 
@@ -251,13 +276,29 @@ header .btn.armed .lbltxt{display:inline!important}
       <div id="textEditor" style="display:flex;flex-direction:column;gap:12px">
         <textarea id="txt" rows="2" placeholder="Текст подписи, можно с эмодзи 🐾"></textarea>
         <span class="lbl">Стиль</span>
-        <div class="seg wrap" id="styleSeg"><button data-v="plain">Обычный</button><button data-v="outline">Обводка</button><button data-v="pill">Плашка</button><button data-v="capsule">Капсула</button><button data-v="capsule-line">Контур</button><button data-v="capsule-ring">Капсула + контур</button></div>
+        <div class="seg wrap" id="styleSeg"><button data-v="plain">Обычный</button><button data-v="outline">Обводка</button><button data-v="pill">Плашка</button><button data-v="capsule">Капсула</button><button data-v="capsule-line">Контур</button><button data-v="capsule-ring">Капсула + контур</button><button data-v="wave">Волна</button><button data-v="wave-line">Волна контур</button></div>
+        <label class="slider" id="swRow">Толщина<input type="range" id="rSw" min="2" max="100" step="1"><output id="oSw"></output></label>
+        <label class="slider" id="wvRow">Волны<input type="range" id="rWaves" min="4" max="40" step="1"><output id="oWaves"></output></label>
+        <span class="lbl">Выравнивание</span>
+        <div class="seg" id="alignSeg">
+          <button data-v="left" aria-label="По левому краю"><svg class="ai" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+          <button data-v="center" aria-label="По центру"><svg class="ai" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+          <button data-v="right" aria-label="По правому краю"><svg class="ai" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+        </div>
         <span class="lbl">Начертание</span>
         <div class="seg wrap" id="weightSeg"><button data-v="400">Regular</button><button data-v="500">Medium</button><button data-v="700">Bold</button><button data-v="900">Black</button></div>
         <label class="slider">Размер<input type="range" id="rSize" min="28" max="200" step="2"><output id="oSize"></output></label>
         <div class="row" id="textColors"></div>
       </div>
       <p class="note" id="textHint">Выберите подпись на холсте, чтобы изменить её.</p>
+    </section>
+
+    <section class="pane gut" data-pane="draw" hidden>
+      <p class="note" style="color:var(--ink)">Рисуйте пальцем прямо на сторис. Двумя пальцами — приблизить и подвинуть холст.</p>
+      <div class="row" id="drawColors"></div>
+      <label class="slider">Толщина<input type="range" id="rBrush" min="3" max="80" step="1"><output id="oBrush"></output></label>
+      <label class="slider">Сглаживание<input type="range" id="rStab" min="0" max="100" step="5"><output id="oStab"></output></label>
+      <p class="note">Чем сильнее сглаживание, тем плавнее линия: кисть идёт за пальцем «на ниточке» и не повторяет дрожание руки. Готовую линию можно выделить в режиме «Макет», подвинуть, повернуть или удалить.</p>
     </section>
 
     <section class="pane gut" data-pane="bg" hidden>
@@ -268,7 +309,10 @@ header .btn.armed .lbltxt{display:inline!important}
         <button class="btn primary" id="btnBgPhoto">Загрузить фото</button>
         <button class="btn warn" id="btnBgRemove" hidden>Убрать фото</button>
       </div>
+      <button class="btn" id="btnBgSave" hidden style="align-self:flex-start">Сохранить в «Мои фоны»</button>
       <label class="slider" id="bgDimRow" hidden>Затемнение<input type="range" id="rDim" min="0" max="70" step="5" value="0"><output id="oDim">0%</output></label>
+      <div class="head"><span class="lbl">Мои фоны</span><button class="btn ghost" id="btnBgEdit" hidden>Удалить…</button></div>
+      <div class="bgrid" id="myBgs"></div>
       <p class="note">Фон виден в отступах между фото и вокруг карточек. Фото фона заполняет весь экран и в шаблон не сохраняется, как и остальные фото.</p>
     </section>
   </div>
@@ -407,23 +451,78 @@ const lum = hex => { const n = parseInt(hex.slice(1),16); const f = v => { v/=25
   return .2126*f(n>>16) + .7152*f(n>>8&255) + .0722*f(n&255); };
 const contrast = hex => lum(hex) > .45 ? '#141414' : '#ffffff';
 
+/* scalloped ("wavy") outline around a rectangle: n bumps along the width, sides get matching bumps */
+function scallop(c, x, y, w, h, n){
+  n = Math.max(2, Math.round(n)); const sH = w / n; const nV = Math.max(1, Math.round(h / sH)); const sV = h / nV; const P = Math.PI;
+  c.beginPath(); c.moveTo(x, y);
+  for (let i = 0; i < n; i++) c.arc(x + sH*(i+.5), y, sH/2, P, 2*P);
+  for (let j = 0; j < nV; j++) c.arc(x + w, y + sV*(j+.5), sV/2, -P/2, P/2);
+  for (let i = n-1; i >= 0; i--) c.arc(x + sH*(i+.5), y + h, sH/2, 0, P);
+  for (let j = nV-1; j >= 0; j--) c.arc(x, y + sV*(j+.5), sV/2, P/2, 3*P/2);
+  c.closePath();
+}
+const scallopExt = (w, h, n) => { n = Math.max(2, Math.round(n)); const sH = w/n; const nV = Math.max(1, Math.round(h/sH)); return { x: sH/2, y: sH/2, side: h/nV/2 }; };
+/* text styles: which ones draw a line, and the default thickness (1–100) of each */
+const LINE_STYLES = { outline:32, 'capsule-line':15, 'capsule-ring':12, 'wave-line':14 };
+const FILL_STYLES = { pill:50, capsule:50, wave:50 };
+const isWave = st => st === 'wave' || st === 'wave-line';
+function thick(L){ return L.sw ?? LINE_STYLES[L.style] ?? FILL_STYLES[L.style] ?? 50; }
 function textBox(L){
   mctx.font = `${L.weight} ${L.size}px Montserrat, sans-serif`;
   const lines = (L.text || ' ').split('\n'); const lh = L.size*1.2;
   const widths = lines.map(s => mctx.measureText(s || ' ').width);
-  const cap = L.style.startsWith('capsule'), box = cap || L.style==='pill';
-  const padX = cap ? L.size*.62 : box ? L.size*.45 : L.size*.12, padY = box ? L.size*.16 : L.size*.08;
-  L.w = Math.max(...widths) + padX*2; L.h = lines.length*lh + padY*2;
-  return { lines, lh, widths, padX, padY };
+  const st = L.style, cap = st.startsWith('capsule'), box = cap || st==='pill', wave = isWave(st);
+  const k = st in FILL_STYLES ? thick(L)/50 : 1;          // filled shapes: thickness = how roomy the shape is
+  let padX = cap ? L.size*.62 : box ? L.size*.45 : wave ? L.size*.42 : L.size*.12;
+  let padY = box ? L.size*.16 : wave ? L.size*.22 : L.size*.08;
+  if (st in FILL_STYLES || st === 'capsule-ring' || st === 'capsule-line'){ padX *= st in FILL_STYLES ? k : 1; padY *= st in FILL_STYLES ? k : 1; }
+  const maxW = Math.max(...widths);
+  let w = maxW + padX*2, h = lines.length*lh + padY*2, ext = { x:0, y:0, side:0 };
+  if (wave){ ext = scallopExt(w, h, L.waves || 12); w += ext.side*2; h += ext.y*2; }
+  if (st === 'wave-line'){ const lw = L.size*thick(L)/200; w += lw; h += lw; }
+  L.w = w; L.h = h;
+  return { lines, lh, widths, padX, padY, maxW, ext };
+}
+const lineX = (L, m, i) => L.align === 'left' ? -m.maxW/2 + m.widths[i]/2 : L.align === 'right' ? m.maxW/2 - m.widths[i]/2 : 0;
+const frameOf = L => L.frame || (L.border ? 'white' : 'none');
+const frameW = L => L.bw ?? (frameOf(L) === 'wave' ? 24 : 18);
+function framePad(L){
+  const fr = frameOf(L); if (fr === 'none') return 0; const b = frameW(L);
+  if (fr === 'white') return b;
+  const e = scallopExt(L.w + 2*b, L.h + 2*b, L.waves || 10); return b + Math.max(e.y, e.side);
+}
+function setFrame(L, fr){ L.frame = fr; L.border = fr !== 'none'; L.r = fr === 'white' ? 6 : fr === 'wave' ? 0 : S.radius; }
+/* freehand strokes: points are smoothed with midpoint curves */
+function strokePath(c, pts, color, size){
+  if (!pts || !pts.length) return;
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = size; c.strokeStyle = color; c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  if (pts.length < 3){ const q = pts[pts.length-1]; c.lineTo(q[0] + .01, q[1]); }
+  else { for (let i = 1; i < pts.length - 1; i++){ const a = pts[i], b = pts[i+1]; c.quadraticCurveTo(a[0], a[1], (a[0]+b[0])/2, (a[1]+b[1])/2); }
+    const z = pts[pts.length-1]; c.lineTo(z[0], z[1]); }
+  c.stroke();
 }
 function drawLayer(c, L, exporting, pool){
   c.save(); c.translate(L.x, L.y); c.rotate(L.rot);
   if (L.type==='photo'){
     const im = (pool || S.pool)[L.slot];
-    if (L.border){ const b = 18; c.save(); c.shadowColor='rgba(0,0,0,.22)'; c.shadowBlur=36; c.shadowOffsetY=12; c.fillStyle='#fff';
-      rr(c, -L.w/2-b, -L.h/2-b, L.w+2*b, L.h+2*b, L.r+4); c.fill(); c.restore(); }
+    const cut = im && L.cut && L.cut.src === im.src ? L.cut : null;
+    if (cut && cut.mode === 'sticker'){                       // dog cut out of the photo, with a border around it
+      const g = cutGfx(L, im); const dx = -im.w*L.iz/2 + L.ix, dy = -im.h*L.iz/2 + L.iy, s = im.w*L.iz / g.mw;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
+      c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); c.restore();
+      c.drawImage(g.subject, dx, dy, im.w*L.iz, im.h*L.iz);
+      c.restore(); return;
+    }
+    const fr = frameOf(L);
+    if (fr !== 'none'){ const b = frameW(L); c.save(); c.shadowColor='rgba(0,0,0,.22)'; c.shadowBlur=36; c.shadowOffsetY=12; c.fillStyle='#fff';
+      if (fr === 'wave') scallop(c, -L.w/2-b, -L.h/2-b, L.w+2*b, L.h+2*b, L.waves || 10);
+      else rr(c, -L.w/2-b, -L.h/2-b, L.w+2*b, L.h+2*b, L.r+4);
+      c.fill(); c.restore(); }
     c.save(); rr(c, -L.w/2, -L.h/2, L.w, L.h, L.r); c.clip();
-    if (im){ c.drawImage(im.src, -im.w*L.iz/2 + L.ix, -im.h*L.iz/2 + L.iy, im.w*L.iz, im.h*L.iz); }
+    if (im){ c.drawImage(im.src, -im.w*L.iz/2 + L.ix, -im.h*L.iz/2 + L.iy, im.w*L.iz, im.h*L.iz);
+      if (cut){ const g = cutGfx(L, im); const dx = -im.w*L.iz/2 + L.ix, dy = -im.h*L.iz/2 + L.iy, s = im.w*L.iz / g.mw;
+        c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); } }
     else if (!exporting){
       c.fillStyle = 'rgba(128,128,128,.22)'; c.fillRect(-L.w/2, -L.h/2, L.w, L.h);
       c.fillStyle = '#111'; rr(c, -150, -46, 300, 92, 46); c.fill();
@@ -432,29 +531,36 @@ function drawLayer(c, L, exporting, pool){
     }
     c.restore();
     if (!im && !exporting){ c.setLineDash([18,14]); c.lineWidth = 4; c.strokeStyle='rgba(128,128,128,.85)'; rr(c,-L.w/2,-L.h/2,L.w,L.h,L.r); c.stroke(); }
+  } else if (L.type==='draw'){
+    c.scale(L.k || 1, L.k || 1); strokePath(c, L.pts, L.color, L.size);
   } else if (L.type==='sticker'){
     if (L.flip) c.scale(-1,1);
     if (L.img) c.drawImage(L.img, -L.w/2, -L.h/2, L.w, L.h);
   } else if (L.type==='text'){
-    const m = textBox(L);
+    const m = textBox(L); const st = L.style, t = thick(L), lw = L.size*t/200;
     c.font = `${L.weight} ${L.size}px Montserrat, sans-serif`; c.textAlign='center'; c.textBaseline='middle';
-    const top = -L.h/2 + m.padY;
-    m.lines.forEach((s, i) => {
-      const cy = top + m.lh*i + m.lh/2;
-      const bx = -m.widths[i]/2 - m.padX, by = cy - m.lh/2 - m.padY*.6, bw = m.widths[i] + 2*m.padX, bh = m.lh + m.padY*1.2;
-      if (L.style==='pill'){ c.fillStyle = L.color; rr(c, bx, by, bw, bh, L.size*.32); c.fill(); }
-      if (L.style==='capsule'){ c.fillStyle = L.color; rr(c, bx, by, bw, bh, bh/2); c.fill(); }
-      if (L.style==='capsule-ring'){ const g = L.size*.1, lw = L.size*.06;
+    const top = -(m.lines.length*m.lh)/2;
+    if (isWave(st)){
+      const bw = m.maxW + 2*m.padX, bh = m.lines.length*m.lh + 2*m.padY;
+      scallop(c, -bw/2, -bh/2, bw, bh, L.waves || 12);
+      if (st === 'wave'){ c.fillStyle = L.color; c.fill(); }
+      else { c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = L.color; c.stroke(); }
+    } else m.lines.forEach((s, i) => {
+      const cx = lineX(L, m, i), cy = top + m.lh*i + m.lh/2;
+      const bx = cx - m.widths[i]/2 - m.padX, by = cy - m.lh/2 - m.padY*.6, bw = m.widths[i] + 2*m.padX, bh = m.lh + m.padY*1.2;
+      if (st==='pill'){ c.fillStyle = L.color; rr(c, bx, by, bw, bh, L.size*.32*t/50); c.fill(); }
+      if (st==='capsule'){ c.fillStyle = L.color; rr(c, bx, by, bw, bh, bh/2); c.fill(); }
+      if (st==='capsule-ring'){ const g = L.size*.1 + lw/2;
         c.fillStyle = L.color; rr(c, bx, by, bw, bh, bh/2); c.fill();
         c.lineWidth = lw; c.strokeStyle = contrast(L.color); rr(c, bx+g, by+g, bw-2*g, bh-2*g, (bh-2*g)/2); c.stroke(); }
-      if (L.style==='capsule-line'){ const lw = L.size*.075; c.lineWidth = lw; c.strokeStyle = L.color; rr(c, bx+lw/2, by+lw/2, bw-lw, bh-lw, (bh-lw)/2); c.stroke(); }
+      if (st==='capsule-line'){ c.lineWidth = lw; c.strokeStyle = L.color; rr(c, bx+lw/2, by+lw/2, bw-lw, bh-lw, (bh-lw)/2); c.stroke(); }
     });
     m.lines.forEach((s, i) => {
-      const cy = top + m.lh*i + m.lh/2 + L.size*.04;
-      if (L.style==='pill' || L.style==='capsule' || L.style==='capsule-ring'){ c.fillStyle = contrast(L.color); c.fillText(s, 0, cy); }
-      else if (L.style==='capsule-line'){ c.fillStyle = L.color; c.fillText(s, 0, cy); }
-      else if (L.style==='outline'){ c.lineJoin='round'; c.lineWidth = L.size*.16; c.strokeStyle = contrast(L.color); c.strokeText(s, 0, cy); c.fillStyle = L.color; c.fillText(s, 0, cy); }
-      else { c.save(); c.shadowColor='rgba(0,0,0,.18)'; c.shadowBlur=L.size*.15; c.shadowOffsetY=L.size*.04; c.fillStyle=L.color; c.fillText(s, 0, cy); c.restore(); }
+      const cx = lineX(L, m, i), cy = top + m.lh*i + m.lh/2 + L.size*.04;
+      if (st==='pill' || st==='capsule' || st==='capsule-ring' || st==='wave'){ c.fillStyle = contrast(L.color); c.fillText(s, cx, cy); }
+      else if (st==='capsule-line' || st==='wave-line'){ c.fillStyle = L.color; c.fillText(s, cx, cy); }
+      else if (st==='outline'){ c.lineJoin='round'; c.lineWidth = lw; c.strokeStyle = contrast(L.color); c.strokeText(s, cx, cy); c.fillStyle = L.color; c.fillText(s, cx, cy); }
+      else { c.save(); c.shadowColor='rgba(0,0,0,.18)'; c.shadowBlur=L.size*.15; c.shadowOffsetY=L.size*.04; c.fillStyle=L.color; c.fillText(s, cx, cy); c.restore(); }
     });
   }
   c.restore();
@@ -464,7 +570,7 @@ const handleR = () => 22 * upx();
 function handlesFor(L){
   if (!L) return [];
   const hs = [], w = L.w/2, h = L.h/2;
-  const pad = L.type==='photo' && L.border ? 18 : 0;
+  const pad = L.type==='photo' ? framePad(L) : 0;
   if (L.type!=='photo' || !L.locked) hs.push({k:'rs', x:w+pad, y:h+pad});
   if (L.type!=='photo') hs.push({k:'del', x:-w, y:-h});
   if (L.type==='photo' && !L.locked && !S.inner) hs.push({k:'el',x:-w,y:0},{k:'er',x:w,y:0},{k:'et',x:0,y:-h},{k:'eb',x:0,y:h});
@@ -507,6 +613,7 @@ function render(c, k, exporting){
   c.save(); c.translate(V.ox, V.oy); c.scale(s, s);
   c.save(); rr(c, 0, 0, W, H, 10/s); c.clip(); drawScene(c, false); c.restore();
   c.lineWidth = 1/s; c.strokeStyle = '#2a2a2a'; rr(c, 0, 0, W, H, 10/s); c.stroke();
+  if (D.cur) strokePath(c, D.cur.pts, D.color, D.size);
   drawSelection(c);
   c.restore();
 }
@@ -527,9 +634,19 @@ new ResizeObserver(resize).observe($('#stage'));
 /* ---------- hit testing & gestures ---------- */
 const toLocal = (L, p) => { const dx = p.x-L.x, dy = p.y-L.y, c = Math.cos(-L.rot), s = Math.sin(-L.rot); return {x: dx*c - dy*s, y: dx*s + dy*c}; };
 const rotV = (v, a) => ({x: v.x*Math.cos(a) - v.y*Math.sin(a), y: v.x*Math.sin(a) + v.y*Math.cos(a)});
+function onStroke(L, q, tol){
+  const k = L.k || 1, x = q.x/k, y = q.y/k, r = L.size/2 + tol/k, P = L.pts;
+  for (let i = 0; i < P.length; i++){
+    const a = P[i], b = P[Math.min(i+1, P.length-1)]; const dx = b[0]-a[0], dy = b[1]-a[1]; const l2 = dx*dx + dy*dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x-a[0])*dx + (y-a[1])*dy) / l2)) : 0;
+    if (Math.hypot(x - (a[0]+t*dx), y - (a[1]+t*dy)) <= r) return true;
+  }
+  return false;
+}
 function hitLayer(p){
   for (let i = S.layers.length-1; i >= 0; i--){ const L = S.layers[i]; const q = toLocal(L, p);
-    const pad = L.type==='photo' && L.border ? 18 : (L.type==='photo' ? 0 : 10);
+    if (L.type==='draw'){ if (onStroke(L, q, 14*upx())) return L; continue; }
+    const pad = L.type==='photo' ? framePad(L) : 10;
     if (Math.abs(q.x) <= L.w/2+pad && Math.abs(q.y) <= L.h/2+pad) return L; }
   return null;
 }
@@ -576,6 +693,7 @@ function transform(L, mode, d, ds, dr, c){
   L.x = c.x + v.x + d.x; L.y = c.y + v.y + d.y; L.rot += dr;
   if (L.type==='text') L.size = Math.max(16, Math.min(400, L.size*ds));
   else if (L.type==='sticker'){ L.w *= ds; L.h *= ds; }
+  else if (L.type==='draw'){ L.k = (L.k || 1)*ds; L.w *= ds; L.h *= ds; }
   else { L.w *= ds; L.h *= ds; L.iz *= ds; L.ix *= ds; L.iy *= ds; fit(L); }
 }
 function snap(L){
@@ -599,6 +717,13 @@ function twoInfo(){ const [a, b] = [...P.values()]; return { c:{x:(a.x+b.x)/2, y
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); const p = pt(e); P.set(e.pointerId, p); C.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (G?.kind === 'view'){ if (C.size === 2) G.two = twoClient(); return; }
+  if (S.cutMode && C.size === 1){ const L = S.cutMode.L; const q = toLocal(L, p);
+    if (Math.abs(q.x) <= L.w/2 && Math.abs(q.y) <= L.h/2){ G = null; runCut(L, q); return; } }
+  if (D.on){
+    if (C.size === 1){ if (D.erase){ eraseAt(p); G = { kind:'erase' }; } else { D.cur = { pts:[[p.x, p.y]], brush:{ x:p.x, y:p.y } }; G = { kind:'draw' }; } dirty = true; }
+    else { D.cur = null; G = { kind:'view', two: twoClient(), last:{ x:e.clientX, y:e.clientY }, moved:true }; dirty = true; }
+    return;
+  }
   if (P.size === 1 && V.hand){ G = { kind:'view', last:{ x:e.clientX, y:e.clientY }, moved:false }; return; }
   if (P.size === 1){
     const hk = hitHandle(p);
@@ -617,6 +742,8 @@ cv.addEventListener('pointermove', e => {
     P.set(e.pointerId, pt(e)); return;
   }
   const p = pt(e); P.set(e.pointerId, p);
+  if (G?.kind === 'erase'){ eraseAt(p); return; }
+  if (G?.kind === 'draw'){ brushTo(p); return; }
   if (!G) return; const L = G.L;
   if (P.size >= 2 && G.two){
     const n = twoInfo(); transform(L, G.kind, {x:n.c.x-G.two.c.x, y:n.c.y-G.two.c.y}, n.d/G.two.d, n.a-G.two.a, G.two.c); G.two = n; snap(L);
@@ -637,6 +764,7 @@ function endPointer(e){
   if (!P.has(e.pointerId)) return; P.delete(e.pointerId); C.delete(e.pointerId);
   if (P.size === 1 && G){ G.two = null; G.last = G.kind === 'view' ? [...C.values()][0] : [...P.values()][0]; return; }
   if (P.size === 0){
+    if (G?.kind === 'draw') finishStroke();
     if (G && !G.moved && G.L){ onTap(G.L, G.was); }
     G = null; S.guide = null; dirty = true; refreshCtx();
   }
@@ -658,6 +786,168 @@ window.addEventListener('keydown', e => {
   if (!S.sel || e.target.matches('input,textarea')) return;
   if ((e.key==='Delete' || e.key==='Backspace') && S.sel.type!=='photo'){ removeLayer(S.sel); e.preventDefault(); }
 });
+
+/* ---------- drawing ---------- */
+const D = { on:false, erase:false, cur:null, color:'#ff5a1f', size:14, stab:60, made:[] };
+function brushTo(p){
+  // "string" stabiliser: the brush only moves once the finger pulls the string tight
+  const b = D.cur.brush, R = D.stab/100 * 42 * upx();
+  const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
+  if (d <= R) return;
+  b.x += dx * (d - R)/d; b.y += dy * (d - R)/d;
+  const last = D.cur.pts[D.cur.pts.length-1];
+  if (Math.hypot(b.x - last[0], b.y - last[1]) >= 2*upx()){ D.cur.pts.push([b.x, b.y]); dirty = true; }
+}
+function simplify(pts, eps){
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length-1] = 1;
+  const stack = [[0, pts.length-1]];
+  while (stack.length){ const [i, j] = stack.pop(); const a = pts[i], b = pts[j]; const dx = b[0]-a[0], dy = b[1]-a[1]; const L = Math.hypot(dx, dy) || 1;
+    let md = 0, mi = -1; for (let k = i+1; k < j; k++){ const d = Math.abs(dy*pts[k][0] - dx*pts[k][1] + b[0]*a[1] - b[1]*a[0]) / L; if (d > md){ md = d; mi = k; } }
+    if (md > eps){ keep[mi] = 1; stack.push([i, mi], [mi, j]); } }
+  return pts.filter((_, i) => keep[i]);
+}
+function finishStroke(){
+  const cur = D.cur; D.cur = null; if (!cur) return;
+  let pts = simplify(cur.pts, Math.max(.6, D.stab/100 * 3) * upx());
+  if (pts.length === 1) pts = [pts[0], [pts[0][0] + .5, pts[0][1]]];
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0+x1)/2, cy = (y0+y1)/2;
+  const L = { id: uid++, type:'draw', x: cx, y: cy, w: x1-x0 + D.size, h: y1-y0 + D.size, rot: 0, k: 1, color: D.color, size: D.size,
+    pts: pts.map(q => [Math.round((q[0]-cx)*10)/10, Math.round((q[1]-cy)*10)/10]) };
+  S.layers.push(L); D.made.push(L); dirty = true;
+}
+function eraseAt(p){
+  for (let i = S.layers.length-1; i >= 0; i--){ const L = S.layers[i];
+    if (L.type==='draw' && onStroke(L, toLocal(L, p), 10*upx())){ S.layers.splice(i, 1); dirty = true; return; } }
+}
+function setDraw(on){
+  D.on = on; D.cur = null; if (on){ S.sel = null; refreshCtx(); syncTextEditor(); }
+  else { D.erase = false; }
+  $('#drawbar').hidden = !on; $('#dErase').setAttribute('aria-pressed', String(D.erase)); dirty = true;
+}
+$('#dUndo').onclick = () => { while (D.made.length){ const L = D.made.pop(); const i = S.layers.indexOf(L); if (i >= 0){ S.layers.splice(i, 1); dirty = true; return; } } toast('Отменять нечего'); };
+$('#dErase').onclick = () => { D.erase = !D.erase; $('#dErase').setAttribute('aria-pressed', String(D.erase)); };
+$('#dDone').onclick = () => openTab('layout');
+$('#rBrush').value = D.size; $('#oBrush').textContent = D.size;
+$('#rStab').value = D.stab; $('#oStab').textContent = D.stab + '%';
+$('#rBrush').addEventListener('input', e => { D.size = +e.target.value; $('#oBrush').textContent = D.size; });
+$('#rStab').addEventListener('input', e => { D.stab = +e.target.value; $('#oStab').textContent = D.stab + '%'; });
+
+/* ---------- auto outline (tap the dog) ---------- */
+/* Finds the object under a tap with Google's MediaPipe "magic touch" model, which runs on the phone itself.
+   If the model can't load (no internet, or the Claude preview, which blocks it), a simpler colour-based
+   selection is used instead so the feature still works. */
+const MP_VER = '0.10.14';
+let segP = null, segMode = '';
+function loadSegmenter(){
+  return segP ||= (async () => {
+    const base = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+    const mp = await import(`${base}/vision_bundle.mjs`).catch(() => import(base));
+    const files = await mp.FilesetResolver.forVisionTasks(`${base}/wasm`);
+    const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite', delegate: d },
+      outputCategoryMask: true, outputConfidenceMasks: false });
+    try { return await mp.InteractiveSegmenter.createFromOptions(files, opts('GPU')); }
+    catch { return await mp.InteractiveSegmenter.createFromOptions(files, opts('CPU')); }
+  })().catch(e => { segP = null; throw e; });
+}
+const MASK_MAX = 1024;
+// binary mask {w, h, a: Uint8Array of 0/1} at most MASK_MAX on the long side
+async function segmentAt(img, nx, ny){
+  try{
+    const seg = await Promise.race([loadSegmenter(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 25000))]);
+    const res = await new Promise((ok, bad) => { try{ seg.segment(img, { keypoint: { x: nx, y: ny } }, r => {
+      const m = r.categoryMask; const w = m.width, h = m.height, raw = m.getAsUint8Array();
+      const fg = raw[Math.min(h-1, Math.floor(ny*h))*w + Math.min(w-1, Math.floor(nx*w))]; // the label under the finger is the dog
+      const a = new Uint8Array(w*h); for (let i = 0; i < a.length; i++) a[i] = raw[i] === fg ? 1 : 0;
+      ok({ w, h, a }); }); } catch(e){ bad(e); } });
+    segMode = 'ai'; return fitMask(res);
+  } catch(e){
+    console.warn('MediaPipe unavailable, using colour selection', e); segMode = 'wand';
+    return wandMask(img, nx, ny);
+  }
+}
+function fitMask(m){
+  const k = Math.min(1, MASK_MAX / Math.max(m.w, m.h)); if (k === 1) return smoothMask(m);
+  const w = Math.round(m.w*k), h = Math.round(m.h*k), a = new Uint8Array(w*h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a[y*w+x] = m.a[Math.floor(y/k)*m.w + Math.floor(x/k)];
+  return smoothMask({ w, h, a });
+}
+// soften jagged edges: two box blurs, then threshold
+function smoothMask(m){
+  const { w, h } = m; let a = Float32Array.from(m.a), b = new Float32Array(w*h);
+  for (let pass = 0; pass < 2; pass++){
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ let s = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++){ const yy = y+dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++){ const xx = x+dx; if (xx < 0 || xx >= w) continue; s += a[yy*w+xx]; n++; } }
+      b[y*w+x] = s/n; }
+    [a, b] = [b, a];
+  }
+  const out = new Uint8Array(w*h); for (let i = 0; i < out.length; i++) out[i] = a[i] >= .5 ? 1 : 0;
+  return { w, h, a: out };
+}
+// fallback: grow a region of similar colour from the tapped point
+function wandMask(img, nx, ny){
+  const src = img.width ? img : img.src; const iw = src.width, ih = src.height;
+  const k = Math.min(1, 480 / Math.max(iw, ih)); const w = Math.max(1, Math.round(iw*k)), h = Math.max(1, Math.round(ih*k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data; const a = new Uint8Array(w*h);
+  const sx = Math.min(w-1, Math.floor(nx*w)), sy = Math.min(h-1, Math.floor(ny*h)); const si = (sy*w+sx)*4;
+  let mr = d[si], mg = d[si+1], mb = d[si+2], n = 1; const tol = 70*70;
+  const q = [sy*w+sx]; a[sy*w+sx] = 1;
+  while (q.length){ const i = q.pop(); const px = i % w, py = (i / w) | 0;
+    for (const j of [px > 0 ? i-1 : -1, px < w-1 ? i+1 : -1, py > 0 ? i-w : -1, py < h-1 ? i+w : -1]){
+      if (j < 0 || a[j]) continue; const o = j*4; const dr = d[o]-mr, dg = d[o+1]-mg, db = d[o+2]-mb;
+      if (dr*dr + dg*dg + db*db <= tol){ a[j] = 1; q.push(j); mr += (d[o]-mr)/(++n); mg += (d[o+1]-mg)/n; mb += (d[o+2]-mb)/n; } } }
+  return smoothMask(smoothMask({ w, h, a }));
+}
+function maskCanvas(m){
+  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; const x = c.getContext('2d');
+  const id = x.createImageData(m.w, m.h); for (let i = 0; i < m.a.length; i++){ const o = i*4; id.data[o] = id.data[o+1] = id.data[o+2] = 255; id.data[o+3] = m.a[i] ? 255 : 0; }
+  x.putImageData(id, 0, 0); return c;
+}
+// grow the silhouette by r pixels and paint it one colour
+function dilate(mc, r, pad, color){
+  const c = document.createElement('canvas'); c.width = mc.width + pad*2; c.height = mc.height + pad*2; const x = c.getContext('2d');
+  const rings = r > 0 ? [r, r*.7, r*.4] : [0]; for (const rr of rings){ const steps = Math.max(12, Math.min(48, Math.ceil(rr*1.5)));
+    for (let i = 0; i < steps; i++){ const t = i/steps*Math.PI*2; x.drawImage(mc, pad + rr*Math.cos(t), pad + rr*Math.sin(t)); } }
+  x.drawImage(mc, pad, pad); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c;
+}
+function cutGfx(L, im){
+  const cut = L.cut; const toMask = cut.mc.width / (im.w*L.iz);          // story px -> mask px
+  const r = Math.max(1, Math.round(cut.width * toMask)), gap = cut.mode === 'line' ? Math.max(1, Math.round(6*toMask)) : 0;
+  const key = [cut.mode, cut.color, r, gap, cut.ver].join('|');
+  if (cut.gfx?.key === key) return cut.gfx;
+  const pad = r + gap + 4; let ring;
+  if (cut.mode === 'line'){ ring = dilate(cut.mc, r + gap, pad, cut.color); const inner = dilate(cut.mc, gap, pad, '#000');
+    const x = ring.getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.drawImage(inner, 0, 0); }
+  else ring = dilate(cut.mc, r, pad, cut.color);
+  let subject = cut.gfx?.subject;
+  if (!subject || cut.gfx.ver !== cut.ver){                 // full-quality photo with only the dog left
+    subject = document.createElement('canvas'); subject.width = im.w; subject.height = im.h; const x = subject.getContext('2d');
+    x.drawImage(im.src, 0, 0); x.globalCompositeOperation = 'destination-in'; x.imageSmoothingQuality = 'high'; x.drawImage(cut.mc, 0, 0, im.w, im.h);
+  }
+  cut.gfx = { key, ring, subject, pad, mw: cut.mc.width, ver: cut.ver }; return cut.gfx;
+}
+async function runCut(L, q){
+  const im = S.pool[L.slot]; if (!im) return;
+  const nx = ((q.x - L.ix)/L.iz + im.w/2) / im.w, ny = ((q.y - L.iy)/L.iz + im.h/2) / im.h;
+  if (nx < 0 || nx > 1 || ny < 0 || ny > 1){ toast('Нажмите на саму собаку на фото'); return; }
+  const op = S.cutMode.op; S.cutMode = null; S.cutBusy = true; refreshCtx();
+  toast(segP ? 'Ищу контур…' : 'Загружаю распознавание, первый раз это занимает несколько секунд…', 20000);
+  try{
+    const m = await segmentAt(im.src, nx, ny);
+    if (!m.a.some(v => v)){ toast('Не нашла предмет в этом месте. Попробуйте нажать ближе к центру собаки.'); return; }
+    const prev = L.cut && L.cut.src === im.src ? L.cut : null;
+    let mask = m;
+    if (prev && op !== 'new' && prev.m.w === m.w && prev.m.h === m.h){
+      const a = new Uint8Array(m.a.length); for (let i = 0; i < a.length; i++) a[i] = op === 'add' ? (prev.m.a[i] | m.a[i]) : (prev.m.a[i] & (1 - m.a[i])); mask = { w: m.w, h: m.h, a };
+    }
+    L.cut = { src: im.src, m: mask, mc: maskCanvas(mask), mode: prev?.mode || 'sticker', color: prev?.color || '#ffffff', width: prev?.width || 22, ver: (prev?.ver || 0) + 1 };
+    toast(segMode === 'ai' ? 'Готово' : 'Готово в упрощённом режиме: контур найден по цвету. Полное распознавание работает в опубликованной версии.', segMode === 'ai' ? 1500 : 4500);
+  } catch(e){ console.error(e); toast('Не получилось найти контур. Попробуйте ещё раз.'); }
+  finally { S.cutBusy = false; dirty = true; refreshCtx(); }
+}
+function startCut(L, op){ S.cutMode = { L, op }; refreshCtx(); toast(op === 'sub' ? 'Нажмите на лишний кусок, который нужно убрать' : op === 'add' ? 'Нажмите на часть собаки, которой не хватает' : 'Нажмите на собаку на фото', 2600); }
 
 /* ---------- photos ---------- */
 async function readImage(file, max){
@@ -740,7 +1030,7 @@ $('#fileSticker').addEventListener('change', async e => {
       const c = await readImage(f, 900);
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const d = await api('stickers', { method:'POST', headers:{ 'content-type':'image/png' }, body: blob });
-      lib.stickers.push(d.sticker); ok++; renderMy();
+      lib.stickers.push(d.item); ok++; renderMy();
     } catch(err){ toast('Стикер не сохранился: ' + (err.message || 'попробуйте другой файл.')); }
   }
   if (ok) toast(ok > 1 ? `Добавлено стикеров: ${ok}` : 'Стикер добавлен');
@@ -810,12 +1100,19 @@ function syncTextEditor(){
   if (document.activeElement !== $('#txt')) $('#txt').value = L.text;
   $('#rSize').value = L.size; $('#oSize').textContent = Math.round(L.size);
   [...$('#styleSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v===L.style));
+  const hasT = L.style !== 'plain'; $('#swRow').hidden = !hasT;
+  if (hasT){ $('#rSw').value = thick(L); $('#oSw').textContent = Math.round(thick(L)); }
+  $('#wvRow').hidden = !isWave(L.style); $('#rWaves').value = L.waves || 12; $('#oWaves').textContent = L.waves || 12;
+  [...$('#alignSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === (L.align || 'center')));
   [...$('#weightSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.v===+L.weight || (+L.weight===800 && b.dataset.v==='700')));
   [...$('#textColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c===L.color));
 }
 $('#txt').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.text = e.target.value; dirty = true; });
 $('#rSize').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.size = +e.target.value; $('#oSize').textContent = L.size; dirty = true; });
-$('#styleSeg').addEventListener('click', e => { const v = e.target.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.style = v; syncTextEditor(); dirty = true; });
+$('#styleSeg').addEventListener('click', e => { const v = e.target.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.style = v; delete L.sw; syncTextEditor(); dirty = true; });
+$('#rSw').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.sw = +e.target.value; $('#oSw').textContent = L.sw; dirty = true; });
+$('#rWaves').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.waves = +e.target.value; $('#oWaves').textContent = L.waves; dirty = true; });
+$('#alignSeg').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.align = v; syncTextEditor(); dirty = true; });
 $('#weightSeg').addEventListener('click', e => { const v = e.target.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.weight = +v; syncTextEditor(); dirty = true; });
 function swatches(box, colors, onPick, withPicker){
   box.innerHTML = '';
@@ -823,6 +1120,8 @@ function swatches(box, colors, onPick, withPicker){
   if (withPicker){ const w = document.createElement('label'); w.className = 'sw pick'; w.setAttribute('aria-label','Свой цвет');
     const i = document.createElement('input'); i.type = 'color'; i.oninput = () => onPick(i.value); w.append(i); box.append(w); }
 }
+swatches($('#drawColors'), ['#ff5a1f', '#ffffff', '#141414', '#ff6f9f', '#ffd23f', '#3fd38f', '#3fa9ff', '#8b5cf6'], c => { D.color = c; [...$('#drawColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c === c)); }, true);
+$('#drawColors .sw')?.classList.add('on');
 swatches($('#textColors'), TEXT_COLORS, c => { const L = S.sel; if (L?.type!=='text') return; L.color = c; syncTextEditor(); dirty = true; }, true);
 
 /* ---------- background ---------- */
@@ -830,26 +1129,108 @@ const BG_COLORS = ['#f6dfe6','#fbe9d7','#fff6d6','#dff3e8','#dcecf8','#e8e1f7','
 function syncBg(){ [...$('#bgColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c===S.bg)); }
 swatches($('#bgColors'), BG_COLORS, c => { S.bg = c; syncBg(); dirty = true; }, true);
 
-function syncBgPhoto(){ $('#btnBgRemove').hidden = !S.bgImg; $('#bgDimRow').hidden = !S.bgImg; $('#btnBgPhoto').textContent = S.bgImg ? 'Заменить фото' : 'Загрузить фото'; }
+function syncBgPhoto(){ $('#btnBgRemove').hidden = !S.bgImg; $('#bgDimRow').hidden = !S.bgImg; $('#btnBgPhoto').textContent = S.bgImg ? 'Заменить фото' : 'Загрузить фото';
+  $('#btnBgSave').hidden = !S.bgImg || !!S.bgImg.saved; renderBgs(); }
 $('#btnBgPhoto').onclick = () => { $('#fileBg').value = ''; $('#fileBg').click(); };
 $('#fileBg').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
   try{ const c = await readImage(f, 2400); S.bgImg = { src:c, w:c.width, h:c.height }; syncBgPhoto(); dirty = true; }
   catch { toast('Не удалось открыть это фото. Попробуйте другой файл.'); } });
 $('#btnBgRemove').onclick = () => { S.bgImg = null; syncBgPhoto(); dirty = true; };
+/* ---------- saved backgrounds ---------- */
+const bgs = { list: [], edit: false, armed: null };
+function renderBgs(){
+  const box = $('#myBgs'); box.innerHTML = '';
+  if (!bgs.list.length){ const p = document.createElement('p'); p.className = 'bgempty'; p.textContent = 'Загрузите фото на фон и нажмите «Сохранить в „Мои фоны“», чтобы оно было здесь у всей команды.'; box.append(p); }
+  for (const g of bgs.list){
+    const b = document.createElement('button'); b.className = 'bgt' + (S.bgImg?.saved === g.id ? ' on' : ''); b.setAttribute('aria-label', 'Фон');
+    const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = g.src; b.append(im);
+    if (bgs.edit){ const x = document.createElement('span'); x.className = 'x'; x.textContent = bgs.armed === g.id ? '?' : '×'; b.append(x); }
+    b.onclick = () => {
+      if (bgs.edit){ if (bgs.armed === g.id) deleteBg(g); else { bgs.armed = g.id; renderBgs(); toast('Нажмите ещё раз, чтобы удалить фон', 2000); } return; }
+      useBg(g);
+    };
+    box.append(b);
+  }
+  $('#btnBgEdit').hidden = !bgs.list.length && !bgs.edit; $('#btnBgEdit').textContent = bgs.edit ? 'Готово' : 'Удалить…';
+}
+async function useBg(g){
+  try{ const im = await loadImg(g.src); S.bgImg = { src: im, w: im.naturalWidth, h: im.naturalHeight, saved: g.id }; syncBgPhoto(); dirty = true; }
+  catch { toast('Фон не загрузился. Попробуйте ещё раз.'); }
+}
+$('#btnBgEdit').onclick = () => { bgs.edit = !bgs.edit; bgs.armed = null; renderBgs(); };
+async function bgBlob(){
+  const b = S.bgImg; const k = Math.min(1, 1600 / Math.max(b.w, b.h));
+  const c = document.createElement('canvas'); c.width = Math.round(b.w*k); c.height = Math.round(b.h*k);
+  c.getContext('2d').drawImage(b.src, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(x => x ? res(x) : rej(), 'image/jpeg', .88));
+}
+/* storage: backgrounds live on the server, shared by the team */
+const bgURL = id => '/api/file?kind=bg&id=' + encodeURIComponent(id);
+async function loadBgs(){
+  try{ const d = await api('backgrounds'); bgs.list = d.backgrounds.map(g => ({ id: g.id, src: bgURL(g.id) })); }
+  catch(e){ if (e.code !== 'auth') toast('Не удалось загрузить фоны: ' + e.message); }
+  renderBgs();
+}
+$('#btnBgSave').onclick = async () => {
+  if (!S.bgImg) return; const btn = $('#btnBgSave'); btn.disabled = true;
+  try{
+    const d = await api('backgrounds', { method:'POST', headers:{ 'content-type':'image/jpeg' }, body: await bgBlob() });
+    bgs.list.push({ id: d.item.id, src: bgURL(d.item.id) }); S.bgImg.saved = d.item.id;
+    toast('Фон сохранён в «Мои фоны»'); syncBgPhoto();
+  } catch(e){ toast('Фон не сохранился: ' + (e.message || 'попробуйте ещё раз.')); }
+  finally { btn.disabled = false; }
+};
+async function deleteBg(g){
+  try{
+    await api('backgrounds?id=' + encodeURIComponent(g.id), { method:'DELETE' });
+    bgs.list = bgs.list.filter(x => x.id !== g.id);
+    if (S.bgImg?.saved === g.id) delete S.bgImg.saved;
+    bgs.armed = null; toast('Фон удалён'); syncBgPhoto();
+  } catch(e){ toast('Фон не удалился: ' + e.message); }
+}
+/* end saved backgrounds */
 $('#rDim').addEventListener('input', e => { S.bgDim = +e.target.value; $('#oDim').textContent = S.bgDim + '%'; dirty = true; });
 
 /* ---------- context bar ---------- */
 function cbtn(label, fn, cls=''){ const b = document.createElement('button'); b.className = 'cbtn ' + cls; b.textContent = label; b.onclick = fn; return b; }
+function cslider(label, min, max, val, set){
+  const w = document.createElement('label'); w.className = 'cslider'; w.append(label);
+  const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = 1; i.value = val;
+  i.addEventListener('input', () => { set(+i.value); dirty = true; }); w.append(i); return w;
+}
+function cswatches(colors, cur, set){
+  const w = document.createElement('div'); w.className = 'cswatch';
+  for (const c of colors){ const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', 'Цвет ' + c); if (c === cur) b.className = 'on'; b.onclick = () => set(c); w.append(b); }
+  return w;
+}
 function move(L, dir){ const i = S.layers.indexOf(L), j = i + dir; if (j < 0 || j >= S.layers.length) return; [S.layers[i], S.layers[j]] = [S.layers[j], S.layers[i]]; dirty = true; }
 function refreshCtx(){
   const box = $('#ctx'); box.innerHTML = ''; const L = S.sel;
   if (!L || !S.layers.includes(L)){ const s = document.createElement('span'); s.className='hint'; s.textContent = 'Нажмите на фото, стикер или подпись, чтобы изменить их'; box.append(s); return; }
   if (L.type==='photo'){
     const has = !!S.pool[L.slot];
+    const cut = has && L.cut && L.cut.src === S.pool[L.slot].src ? L.cut : null;
+    if (S.cutMode?.L === L){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = S.cutMode.op === 'sub' ? 'Нажмите на лишнее' : S.cutMode.op === 'add' ? 'Нажмите, что добавить' : 'Нажмите на собаку';
+      box.append(h, cbtn('Отмена', () => { S.cutMode = null; refreshCtx(); })); return; }
+    if (S.cutBusy){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = 'Ищу контур…'; box.append(h); return; }
+    if (has && !cut) box.append(cbtn('✨ Обвести', () => startCut(L, 'new'), 'accent'));
+    if (cut){
+      box.append(cbtn('Наклейка', () => { cut.mode = 'sticker'; dirty = true; refreshCtx(); }, cut.mode==='sticker' ? 'on':''),
+                 cbtn('Линия', () => { cut.mode = 'line'; dirty = true; refreshCtx(); }, cut.mode==='line' ? 'on':''),
+                 cslider('Толщина', 4, 80, cut.width, v => { cut.width = v; }),
+                 cswatches(['#ffffff', '#141414', '#ff5a1f', '#ff6f9f', '#ffd23f', '#3fa9ff'], cut.color, v => { cut.color = v; dirty = true; refreshCtx(); }),
+                 cbtn('+ Добавить кусок', () => startCut(L, 'add')), cbtn('− Убрать кусок', () => startCut(L, 'sub')),
+                 cbtn('Убрать обводку', () => { L.cut = null; dirty = true; refreshCtx(); }, 'del'));
+    }
     box.append(cbtn(has ? 'Заменить фото' : 'Выбрать фото', () => pickSlot(L.slot)));
     if (!L.locked) box.append(cbtn('Рамка', () => { S.inner = false; refreshCtx(); dirty = true; }, !S.inner ? 'on':''), cbtn('Фото внутри', () => { S.inner = true; refreshCtx(); dirty = true; }, S.inner ? 'on':''));
     if (has) box.append(cbtn('По центру', () => { L.iz = 0; L.ix = 0; L.iy = 0; fit(L); dirty = true; }));
-    box.append(cbtn('Белая рамка', () => { L.border = !L.border; L.r = L.border ? 6 : S.radius; dirty = true; refreshCtx(); }, L.border ? 'on':''));
+    const fr = frameOf(L);
+    box.append(cbtn('Без рамки', () => { setFrame(L, 'none'); dirty = true; refreshCtx(); }, fr==='none' ? 'on':''),
+               cbtn('Рамка', () => { setFrame(L, 'white'); dirty = true; refreshCtx(); }, fr==='white' ? 'on':''),
+               cbtn('Волны', () => { setFrame(L, 'wave'); dirty = true; refreshCtx(); }, fr==='wave' ? 'on':''));
+    if (fr !== 'none') box.append(cslider('Толщина', 6, 80, frameW(L), v => { L.bw = v; }));
+    if (fr === 'wave') box.append(cslider('Волны', 4, 30, L.waves || 10, v => { L.waves = v; }));
     if (!L.locked) box.append(cbtn('Выше', () => move(L, 1)), cbtn('Ниже', () => move(L, -1)));
     if (has) box.append(cbtn('Убрать фото', () => { S.pool[L.slot] = null; dirty = true; refreshCtx(); }, 'del'));
   } else {
@@ -893,6 +1274,7 @@ $('#rRadius').addEventListener('input', e => { S.radius = +e.target.value; $('#o
 
 /* ---------- tabs ---------- */
 function openTab(name){
+  if ((name === 'draw') !== D.on) setDraw(name === 'draw');
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
   document.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.pane !== name);
 }
@@ -935,14 +1317,14 @@ $('#btnClear').onclick = () => {
 let booted = false;
 async function boot(){
   if (booted) return; booted = true;
-  renderMy(); syncBg();
+  renderMy(); syncBg(); renderBgs();
   applyPreset('2-tilt');
   buildTextStickers().then(() => { renderBase(); thumbCache.clear(); renderTpl(); });
   syncTextEditor(); refreshUI(); renderTpl(); dirty = true;
   document.fonts?.load('900 40px Montserrat').then(() => dirty = true);
   document.fonts?.ready.then(() => dirty = true);
   resize(); requestAnimationFrame(loop);
-  loadStickers(); loadTemplates();
+  loadStickers(); loadTemplates(); loadBgs();
 }
 
 /* ---------- templates ---------- */
@@ -951,10 +1333,12 @@ const r1 = v => Math.round(v*10)/10;
 function sceneOf(){
   return { v:1, bg:S.bg, preset:S.preset, count:S.count, free:S.free, gap:S.gap, margin:S.margin, radius:S.radius,
     layers: S.layers.map(L => L.type==='photo'
-      ? { type:'photo', slot:L.slot, x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), border:!!L.border, r:L.r }
+      ? { type:'photo', slot:L.slot, x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), border:!!L.border, r:L.r, frame:frameOf(L), bw:L.bw, waves:L.waves }
       : L.type==='sticker'
       ? { type:'sticker', ref:L.ref, x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), flip:!!L.flip }
-      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color }) };
+      : L.type==='draw'
+      ? { type:'draw', x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), k:+(L.k||1).toFixed(4), color:L.color, size:L.size, pts:L.pts }
+      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color, sw:L.sw, align:L.align, waves:L.waves }) };
 }
 async function resolveRef(ref){
   if (!ref) throw 0;
@@ -1104,7 +1488,7 @@ $('#loginForm').addEventListener('submit', async e => {
     await api('login', { method:'POST', headers:{ 'content-type':'application/json' },
       body: JSON.stringify({ user: $('#lgUser').value.trim(), password: $('#lgPass').value }) });
     $('#lgPass').value = '';
-    if (booted){ $('#gate').hidden = true; $('#app').hidden = false; loadStickers(); loadTemplates(); requestAnimationFrame(resize); } else enter();
+    if (booted){ $('#gate').hidden = true; $('#app').hidden = false; loadStickers(); loadTemplates(); loadBgs(); requestAnimationFrame(resize); } else enter();
   } catch(err){
     $('#lgErr').textContent = err.status === 401 ? 'Неверный логин или пароль. Проверьте раскладку и попробуйте снова.' : err.message;
     $('#lgErr').hidden = false;

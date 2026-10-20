@@ -7,8 +7,9 @@ import * as stickers from '../functions/api/stickers.js';
 import * as file from '../functions/api/file.js';
 import * as templates from '../functions/api/templates.js';
 import * as settings from '../functions/api/settings.js';
+import * as backgrounds from '../functions/api/backgrounds.js';
 
-const routes = { login, logout, me, stickers, file, templates, settings };
+const routes = { login, logout, me, stickers, file, templates, settings, backgrounds };
 
 export default {
   async fetch(request, env) {

@@ -92,7 +92,7 @@ $('#fileSticker').addEventListener('change', async e => {
       const c = await readImage(f, 900);
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const d = await api('stickers', { method:'POST', headers:{ 'content-type':'image/png' }, body: blob });
-      lib.stickers.push(d.sticker); ok++; renderMy();
+      lib.stickers.push(d.item); ok++; renderMy();
     } catch(err){ toast('Стикер не сохранился: ' + (err.message || 'попробуйте другой файл.')); }
   }
   if (ok) toast(ok > 1 ? `Добавлено стикеров: ${ok}` : 'Стикер добавлен');
@@ -110,6 +110,33 @@ function renderBase(){
 }
 """)
 cut('async function initCloud(){', '/* ---------- text ---------- */', '')
+
+# ---- saved backgrounds: server storage ----
+cut('/* storage: Claude version keeps backgrounds', '/* end saved backgrounds */', r"""/* storage: backgrounds live on the server, shared by the team */
+const bgURL = id => '/api/file?kind=bg&id=' + encodeURIComponent(id);
+async function loadBgs(){
+  try{ const d = await api('backgrounds'); bgs.list = d.backgrounds.map(g => ({ id: g.id, src: bgURL(g.id) })); }
+  catch(e){ if (e.code !== 'auth') toast('Не удалось загрузить фоны: ' + e.message); }
+  renderBgs();
+}
+$('#btnBgSave').onclick = async () => {
+  if (!S.bgImg) return; const btn = $('#btnBgSave'); btn.disabled = true;
+  try{
+    const d = await api('backgrounds', { method:'POST', headers:{ 'content-type':'image/jpeg' }, body: await bgBlob() });
+    bgs.list.push({ id: d.item.id, src: bgURL(d.item.id) }); S.bgImg.saved = d.item.id;
+    toast('Фон сохранён в «Мои фоны»'); syncBgPhoto();
+  } catch(e){ toast('Фон не сохранился: ' + (e.message || 'попробуйте ещё раз.')); }
+  finally { btn.disabled = false; }
+};
+async function deleteBg(g){
+  try{
+    await api('backgrounds?id=' + encodeURIComponent(g.id), { method:'DELETE' });
+    bgs.list = bgs.list.filter(x => x.id !== g.id);
+    if (S.bgImg?.saved === g.id) delete S.bgImg.saved;
+    bgs.armed = null; toast('Фон удалён'); syncBgPhoto();
+  } catch(e){ toast('Фон не удалился: ' + e.message); }
+}
+""")
 
 # ---- export: native share sheet / download ----
 cut('/* ---------- export ---------- */', '/* ---------- clear ---------- */', r"""/* ---------- export ---------- */
@@ -139,9 +166,10 @@ $('#btnSaveFile').onclick = async () => {
 """)
 
 # ---- boot ----
+R("""  renderMy(); syncBg();""", """  renderMy(); syncBg(); renderBgs();""")
 R("""  loadLocal(); initCloud();
   try{ if (window.claude?.use) downloads = await claude.use('downloads'); } catch {}
-}""", """  loadStickers(); loadTemplates();
+}""", """  loadStickers(); loadTemplates(); loadBgs();
 }""")
 
 # ---- templates: server storage ----
@@ -203,7 +231,7 @@ $('#loginForm').addEventListener('submit', async e => {
     await api('login', { method:'POST', headers:{ 'content-type':'application/json' },
       body: JSON.stringify({ user: $('#lgUser').value.trim(), password: $('#lgPass').value }) });
     $('#lgPass').value = '';
-    if (booted){ $('#gate').hidden = true; $('#app').hidden = false; loadStickers(); loadTemplates(); requestAnimationFrame(resize); } else enter();
+    if (booted){ $('#gate').hidden = true; $('#app').hidden = false; loadStickers(); loadTemplates(); loadBgs(); requestAnimationFrame(resize); } else enter();
   } catch(err){
     $('#lgErr').textContent = err.status === 401 ? 'Неверный логин или пароль. Проверьте раскладку и попробуйте снова.' : err.message;
     $('#lgErr').hidden = false;
