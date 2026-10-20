@@ -291,7 +291,8 @@ header .btn.armed .lbltxt{display:inline!important}
         <textarea id="txt" rows="2" placeholder="Текст подписи, можно с эмодзи 🐾"></textarea>
         <span class="lbl">Стиль</span>
         <div class="seg wrap" id="styleSeg"><button data-v="plain">Обычный</button><button data-v="outline">Обводка</button><button data-v="pill">Плашка</button><button data-v="capsule">Капсула</button><button data-v="capsule-line">Контур</button><button data-v="capsule-ring">Капсула + контур</button><button data-v="wave">Волна</button><button data-v="wave-line">Волна контур</button></div>
-        <label class="slider" id="swRow">Толщина<input type="range" id="rSw" min="2" max="100" step="1"><output id="oSw"></output></label>
+        <label class="slider" id="padRow">Капсула<input type="range" id="rPad" min="10" max="120" step="1"><output id="oPad"></output></label>
+        <label class="slider" id="swRow"><span id="swLbl">Толщина</span><input type="range" id="rSw" min="2" max="100" step="1"><output id="oSw"></output></label>
         <label class="slider" id="wvRow">Волны<input type="range" id="rWaves" min="4" max="40" step="1"><output id="oWaves"></output></label>
         <span class="lbl">Выравнивание</span>
         <div class="seg" id="alignSeg">
@@ -489,10 +490,10 @@ function textBox(L){
   const lines = (L.text || ' ').split('\n'); const lh = L.size*1.2;
   const widths = lines.map(s => mctx.measureText(s || ' ').width);
   const st = L.style, cap = st.startsWith('capsule'), box = cap || st==='pill', wave = isWave(st);
-  const k = st in FILL_STYLES ? thick(L)/50 : 1;          // filled shapes: thickness = how roomy the shape is
+  const k = st in FILL_STYLES ? thick(L)/50 : st === 'capsule-ring' ? (L.pad ?? 50)/50 : 1;   // how roomy the shape around the text is
   let padX = cap ? L.size*.62 : box ? L.size*.45 : wave ? L.size*.42 : L.size*.12;
   let padY = box ? L.size*.16 : wave ? L.size*.22 : L.size*.08;
-  if (st in FILL_STYLES || st === 'capsule-ring' || st === 'capsule-line'){ padX *= st in FILL_STYLES ? k : 1; padY *= st in FILL_STYLES ? k : 1; }
+  padX *= k; padY *= k;
   const maxW = Math.max(...widths);
   let w = maxW + padX*2, h = lines.length*lh + padY*2, ext = { x:0, y:0, side:0 };
   if (wave){ ext = scallopExt(w, h, L.waves || 12); w += ext.side*2; h += ext.y*2; }
@@ -1170,6 +1171,8 @@ function syncTextEditor(){
   $('#rSize').value = L.size; $('#oSize').textContent = Math.round(L.size);
   [...$('#styleSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v===L.style));
   const hasT = L.style !== 'plain'; $('#swRow').hidden = !hasT;
+  const ring = L.style === 'capsule-ring'; $('#padRow').hidden = !ring; $('#swLbl').textContent = ring ? 'Контур' : 'Толщина';
+  if (ring){ $('#rPad').value = L.pad ?? 50; $('#oPad').textContent = L.pad ?? 50; }
   if (hasT){ $('#rSw').value = thick(L); $('#oSw').textContent = Math.round(thick(L)); }
   $('#wvRow').hidden = !isWave(L.style); $('#rWaves').value = L.waves || 12; $('#oWaves').textContent = L.waves || 12;
   [...$('#alignSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === (L.align || 'center')));
@@ -1180,6 +1183,7 @@ $('#txt').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text'
 $('#rSize').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.size = +e.target.value; $('#oSize').textContent = L.size; dirty = true; });
 $('#styleSeg').addEventListener('click', e => { const v = e.target.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.style = v; delete L.sw; syncTextEditor(); dirty = true; });
 $('#rSw').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.sw = +e.target.value; $('#oSw').textContent = L.sw; dirty = true; });
+$('#rPad').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.pad = +e.target.value; $('#oPad').textContent = L.pad; dirty = true; });
 $('#rWaves').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.waves = +e.target.value; $('#oWaves').textContent = L.waves; dirty = true; });
 $('#alignSeg').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.align = v; syncTextEditor(); dirty = true; });
 $('#weightSeg').addEventListener('click', e => { const v = e.target.dataset.v; const L = S.sel; if (!v || L?.type!=='text') return; L.weight = +v; syncTextEditor(); dirty = true; });
@@ -1436,7 +1440,7 @@ function sceneOf(){
       ? { type:'sticker', ref:L.ref, x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), flip:!!L.flip }
       : L.type==='draw'
       ? { type:'draw', x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), k:+(L.k||1).toFixed(4), color:L.color, size:L.size, pts:L.pts }
-      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color, sw:L.sw, align:L.align, waves:L.waves }) };
+      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color, sw:L.sw, pad:L.pad, align:L.align, waves:L.waves }) };
 }
 async function resolveRef(ref){
   if (!ref) throw 0;
