@@ -58,10 +58,15 @@ header .btn.ghost{padding-inline:8px}
 .zoombar .zval{min-width:52px}
 canvas#cv{touch-action:none;display:block;position:absolute;inset:0;width:100%;height:100%;cursor:default}
 
-.ctx{display:flex;gap:6px;overflow-x:auto;padding-block:8px;min-height:52px;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
-.ctx::-webkit-scrollbar{display:none}
-.ctx:has(.cbtn){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.ctx .cbtn:last-child{margin-right:24px}
+.ctx{display:flex;flex-direction:column;gap:6px;padding-block:8px;min-height:52px;justify-content:center;border-bottom:1px solid var(--line);background:var(--surface)}
+.crow{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0}
+.crow::-webkit-scrollbar{display:none}
+.crow:has(.cbtn,.cslider,.cswatch){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.crow > :last-child{margin-right:24px}
+/* nested options sit in the rows under the chip that opened them */
+.cbtn.open{border-color:var(--ink)}
+.cbtn.group::after{content:"";display:inline-block;margin-left:6px;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.5}
+.cbtn.group.open::after{transform:translateY(1px) rotate(225deg);opacity:1;margin-left:6px}
 .ctx .hint{font-size:12.5px;color:var(--muted);font-weight:500;white-space:normal;line-height:1.35}
 .cbtn{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
 .cbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
@@ -87,6 +92,7 @@ canvas#cv{touch-action:none;display:block;position:absolute;inset:0;width:100%;h
 .cswatch{flex:none;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px}
 .cswatch button{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);padding:0}
 .cswatch button.on{outline:2px solid var(--accent);outline-offset:2px}
+.cbtn.zbtn{width:34px;padding:7px 0;font-size:16px;line-height:1}
 .cbtn.accent{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .presets{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
 .preset{flex:none;border:2px solid transparent;background:var(--chip);border-radius:10px;padding:5px;width:58px}
@@ -173,7 +179,8 @@ header .btn.armed .lbltxt{display:inline!important}
   .app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr)}
   header{grid-column:1 / -1}
   .stage{grid-row:2 / 4}
-  .ctx{grid-column:2;grid-row:2;flex-wrap:wrap;border-left:1px solid var(--line)}
+  .ctx{grid-column:2;grid-row:2;border-left:1px solid var(--line)}
+  .crow{flex-wrap:wrap;-webkit-mask-image:none!important;mask-image:none!important}
   .drawer{grid-column:2;grid-row:3;height:auto;min-height:0;border-left:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -436,12 +443,15 @@ function applyPreset(id, keepCrop=false, clean=false){
   if (S.sel?.type==='photo') S.sel = photos.find(p => p.slot===S.sel.slot) || null;
   refreshUI(); dirty = true;
 }
+const coverZ = (L, im) => Math.max(L.w/im.w, L.h/im.h);     // photo fills the frame
+const containZ = (L, im) => Math.min(L.w/im.w, L.h/im.h);   // whole photo visible
 function fit(L){
   const im = S.pool[L.slot]; if (!im) return;
-  const min = Math.max(L.w/im.w, L.h/im.h);
-  if (!L.iz || L.iz < min) L.iz = min;
-  L.iz = Math.min(L.iz, min*8);
-  const mx = (im.w*L.iz - L.w)/2, my = (im.h*L.iz - L.h)/2;
+  const min = coverZ(L, im);
+  if (!L.iz) L.iz = min;
+  if (!L.below && L.iz < min) L.iz = min;                      // keep filling the frame unless the user zoomed out on purpose
+  L.iz = Math.max(containZ(L, im), Math.min(L.iz, min*8));  // can go farther than "fill", down to the whole photo
+  const mx = Math.abs(im.w*L.iz - L.w)/2, my = Math.abs(im.h*L.iz - L.h)/2;
   L.ix = Math.max(-mx, Math.min(mx, L.ix)); L.iy = Math.max(-my, Math.min(my, L.iy));
 }
 
@@ -507,7 +517,7 @@ function drawLayer(c, L, exporting, pool){
   if (L.type==='photo'){
     const im = (pool || S.pool)[L.slot];
     const cut = im && L.cut && L.cut.src === im.src ? L.cut : null;
-    if (cut && cut.mode === 'sticker'){                       // dog cut out of the photo, with a border around it
+    if (cut && cut.mode === 'sticker' && !cut.keepBg){        // dog cut out of the photo, the rest of the photo removed
       const g = cutGfx(L, im); const dx = -im.w*L.iz/2 + L.ix, dy = -im.h*L.iz/2 + L.iy, s = im.w*L.iz / g.mw;
       c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
       c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); c.restore();
@@ -522,7 +532,11 @@ function drawLayer(c, L, exporting, pool){
     c.save(); rr(c, -L.w/2, -L.h/2, L.w, L.h, L.r); c.clip();
     if (im){ c.drawImage(im.src, -im.w*L.iz/2 + L.ix, -im.h*L.iz/2 + L.iy, im.w*L.iz, im.h*L.iz);
       if (cut){ const g = cutGfx(L, im); const dx = -im.w*L.iz/2 + L.ix, dy = -im.h*L.iz/2 + L.iy, s = im.w*L.iz / g.mw;
-        c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); } }
+        if (cut.mode === 'sticker'){                          // dog with a border, lying on top of its own photo
+          c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
+          c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); c.restore();
+          c.drawImage(g.subject, dx, dy, im.w*L.iz, im.h*L.iz);
+        } else c.drawImage(g.ring, dx - g.pad*s, dy - g.pad*s, g.ring.width*s, g.ring.height*s); } }
     else if (!exporting){
       c.fillStyle = 'rgba(128,128,128,.22)'; c.fillRect(-L.w/2, -L.h/2, L.w, L.h);
       c.fillStyle = '#111'; rr(c, -150, -46, 300, 92, 46); c.fill();
@@ -686,7 +700,7 @@ function transform(L, mode, d, ds, dr, c){
     const im = S.pool[L.slot]; if (!im) return;
     const ld = rotV(d, -L.rot); const lc = toLocal(L, c);
     L.ix += ld.x; L.iy += ld.y;
-    if (ds !== 1){ L.ix = lc.x + (L.ix - lc.x)*ds; L.iy = lc.y + (L.iy - lc.y)*ds; L.iz *= ds; }
+    if (ds !== 1){ L.ix = lc.x + (L.ix - lc.x)*ds; L.iy = lc.y + (L.iy - lc.y)*ds; L.iz *= ds; L.below = L.iz < coverZ(L, im) - 1e-9; }
     fit(L); return;
   }
   let v = {x: L.x - c.x, y: L.y - c.y}; v = rotV(v, dr); v.x *= ds; v.y *= ds;
@@ -717,6 +731,7 @@ function twoInfo(){ const [a, b] = [...P.values()]; return { c:{x:(a.x+b.x)/2, y
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); const p = pt(e); P.set(e.pointerId, p); C.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (G?.kind === 'view'){ if (C.size === 2) G.two = twoClient(); return; }
+  if (S.cutBusy && C.size === 1){ G = null; return; }
   if (S.cutMode && C.size === 1){ const L = S.cutMode.L; const q = toLocal(L, p);
     if (Math.abs(q.x) <= L.w/2 && Math.abs(q.y) <= L.h/2){ G = null; runCut(L, q); return; } }
   if (D.on){
@@ -932,22 +947,28 @@ async function runCut(L, q){
   const im = S.pool[L.slot]; if (!im) return;
   const nx = ((q.x - L.ix)/L.iz + im.w/2) / im.w, ny = ((q.y - L.iy)/L.iz + im.h/2) / im.h;
   if (nx < 0 || nx > 1 || ny < 0 || ny > 1){ toast('Нажмите на саму собаку на фото'); return; }
-  const op = S.cutMode.op; S.cutMode = null; S.cutBusy = true; refreshCtx();
+  const op = S.cutMode.op; S.cutMode = null; S.cutBusy = true; refreshCtx(); let done = false;
   toast(segP ? 'Ищу контур…' : 'Загружаю распознавание, первый раз это занимает несколько секунд…', 20000);
   try{
     const m = await segmentAt(im.src, nx, ny);
     if (!m.a.some(v => v)){ toast('Не нашла предмет в этом месте. Попробуйте нажать ближе к центру собаки.'); return; }
     const prev = L.cut && L.cut.src === im.src ? L.cut : null;
     let mask = m;
-    if (prev && op !== 'new' && prev.m.w === m.w && prev.m.h === m.h){
-      const a = new Uint8Array(m.a.length); for (let i = 0; i < a.length; i++) a[i] = op === 'add' ? (prev.m.a[i] | m.a[i]) : (prev.m.a[i] & (1 - m.a[i])); mask = { w: m.w, h: m.h, a };
+    if (prev && op !== 'new'){ const n = resampleMask(m, prev.m.w, prev.m.h);
+      const a = new Uint8Array(n.a.length); for (let i = 0; i < a.length; i++) a[i] = op === 'add' ? (prev.m.a[i] | n.a[i]) : (prev.m.a[i] & (1 - n.a[i])); mask = { w: n.w, h: n.h, a };
     }
-    L.cut = { src: im.src, m: mask, mc: maskCanvas(mask), mode: prev?.mode || 'sticker', color: prev?.color || '#ffffff', width: prev?.width || 22, ver: (prev?.ver || 0) + 1 };
-    toast(segMode === 'ai' ? 'Готово' : 'Готово в упрощённом режиме: контур найден по цвету. Полное распознавание работает в опубликованной версии.', segMode === 'ai' ? 1500 : 4500);
+    L.cut = { src: im.src, m: mask, mc: maskCanvas(mask), mode: prev?.mode || 'sticker', keepBg: prev?.keepBg ?? false, color: prev?.color || '#ffffff', width: prev?.width || 22, ver: (prev?.ver || 0) + 1 };
+    done = true;
+    toast(op !== 'new' ? (op === 'add' ? 'Добавила. Можно нажать ещё или «Готово»' : 'Убрала. Можно нажать ещё или «Готово»') : segMode === 'ai' ? 'Готово. Чтобы обвести ещё предмет, нажмите «+ Ещё предмет»' : 'Готово в упрощённом режиме: контур найден по цвету. Полное распознавание работает в опубликованной версии.', segMode === 'ai' ? 1500 : 4500);
   } catch(e){ console.error(e); toast('Не получилось найти контур. Попробуйте ещё раз.'); }
-  finally { S.cutBusy = false; dirty = true; refreshCtx(); }
+  finally { S.cutBusy = false; if (done && op !== 'new') S.cutMode = { L, op }; dirty = true; refreshCtx(); }
 }
-function startCut(L, op){ S.cutMode = { L, op }; refreshCtx(); toast(op === 'sub' ? 'Нажмите на лишний кусок, который нужно убрать' : op === 'add' ? 'Нажмите на часть собаки, которой не хватает' : 'Нажмите на собаку на фото', 2600); }
+function resampleMask(m, w, h){
+  if (m.w === w && m.h === h) return m; const a = new Uint8Array(w*h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a[y*w+x] = m.a[Math.floor(y*m.h/h)*m.w + Math.floor(x*m.w/w)];
+  return { w, h, a };
+}
+function startCut(L, op){ S.cutMode = { L, op }; refreshCtx(); toast(op === 'sub' ? 'Нажимайте на то, что нужно убрать из обводки' : op === 'add' ? 'Нажимайте на предметы или части, которые нужно добавить' : 'Нажмите на собаку на фото', 2600); }
 
 /* ---------- photos ---------- */
 async function readImage(file, max){
@@ -1198,47 +1219,80 @@ function cslider(label, min, max, val, set){
   const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = 1; i.value = val;
   i.addEventListener('input', () => { set(+i.value); dirty = true; }); w.append(i); return w;
 }
+function zoomPhoto(L, k, fromSlider){
+  const im = S.pool[L.slot]; if (!im) return; const old = L.iz;
+  L.iz *= k; L.below = L.iz < coverZ(L, im) - 1e-9; fit(L); const r = L.iz / old; L.ix *= r; L.iy *= r; fit(L); dirty = true;
+  if (!fromSlider) refreshCtx();
+}
 function cswatches(colors, cur, set){
   const w = document.createElement('div'); w.className = 'cswatch';
   for (const c of colors){ const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', 'Цвет ' + c); if (c === cur) b.className = 'on'; b.onclick = () => set(c); w.append(b); }
   return w;
 }
 function move(L, dir){ const i = S.layers.indexOf(L), j = i + dir; if (j < 0 || j >= S.layers.length) return; [S.layers[i], S.layers[j]] = [S.layers[j], S.layers[i]]; dirty = true; }
+function crow(cls=''){ const r = document.createElement('div'); r.className = 'crow ' + cls; $('#ctx').append(r); return r; }
+function hintEl(t){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = t; return h; }
+// a chip that opens its own options in the row underneath it
+function groupBtn(L, key, label){
+  const open = S.ctxOpen?.id === L.id && S.ctxOpen.g === key;
+  return cbtn(label, () => { S.ctxOpen = open ? null : { id: L.id, g: key }; refreshCtx(); }, 'group' + (open ? ' open on' : ''));
+}
+const isOpen = (L, key) => S.ctxOpen?.id === L.id && S.ctxOpen.g === key;
 function refreshCtx(){
-  const box = $('#ctx'); box.innerHTML = ''; const L = S.sel;
-  if (!L || !S.layers.includes(L)){ const s = document.createElement('span'); s.className='hint'; s.textContent = 'Нажмите на фото, стикер или подпись, чтобы изменить их'; box.append(s); return; }
+  const box = $('#ctx'); const L = S.sel;
+  // keep each row where the user scrolled it, so a tapped chip does not jump away
+  const keep = box.dataset.lid === String(L?.id) ? [...box.querySelectorAll('.crow')].map(r => r.scrollLeft) : [];
+  box.innerHTML = ''; box.dataset.lid = String(L?.id);
+  try{ renderCtx(L); } finally { [...box.querySelectorAll('.crow')].forEach((r, i) => { if (keep[i]) r.scrollLeft = keep[i]; }); }
+}
+function renderCtx(L){
+  if (!L || !S.layers.includes(L)){ crow().append(hintEl('Нажмите на фото, стикер или подпись, чтобы изменить их')); return; }
+  const main = crow();
   if (L.type==='photo'){
     const has = !!S.pool[L.slot];
     const cut = has && L.cut && L.cut.src === S.pool[L.slot].src ? L.cut : null;
-    if (S.cutMode?.L === L){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = S.cutMode.op === 'sub' ? 'Нажмите на лишнее' : S.cutMode.op === 'add' ? 'Нажмите, что добавить' : 'Нажмите на собаку';
-      box.append(h, cbtn('Отмена', () => { S.cutMode = null; refreshCtx(); })); return; }
-    if (S.cutBusy){ const h = document.createElement('span'); h.className = 'hint'; h.textContent = 'Ищу контур…'; box.append(h); return; }
-    if (has && !cut) box.append(cbtn('✨ Обвести', () => startCut(L, 'new'), 'accent'));
-    if (cut){
-      box.append(cbtn('Наклейка', () => { cut.mode = 'sticker'; dirty = true; refreshCtx(); }, cut.mode==='sticker' ? 'on':''),
-                 cbtn('Линия', () => { cut.mode = 'line'; dirty = true; refreshCtx(); }, cut.mode==='line' ? 'on':''),
-                 cslider('Толщина', 4, 80, cut.width, v => { cut.width = v; }),
-                 cswatches(['#ffffff', '#141414', '#ff5a1f', '#ff6f9f', '#ffd23f', '#3fa9ff'], cut.color, v => { cut.color = v; dirty = true; refreshCtx(); }),
-                 cbtn('+ Добавить кусок', () => startCut(L, 'add')), cbtn('− Убрать кусок', () => startCut(L, 'sub')),
-                 cbtn('Убрать обводку', () => { L.cut = null; dirty = true; refreshCtx(); }, 'del'));
+    if (S.cutMode?.L === L){
+      main.append(hintEl(S.cutMode.op === 'sub' ? 'Нажимайте на лишнее' : S.cutMode.op === 'add' ? 'Нажимайте на предметы, которые добавить' : 'Нажмите на собаку'),
+        S.cutMode.op === 'new' ? cbtn('Отмена', () => { S.cutMode = null; refreshCtx(); }) : cbtn('Готово', () => { S.cutMode = null; refreshCtx(); }, 'accent'));
+      return;
     }
-    box.append(cbtn(has ? 'Заменить фото' : 'Выбрать фото', () => pickSlot(L.slot)));
-    if (!L.locked) box.append(cbtn('Рамка', () => { S.inner = false; refreshCtx(); dirty = true; }, !S.inner ? 'on':''), cbtn('Фото внутри', () => { S.inner = true; refreshCtx(); dirty = true; }, S.inner ? 'on':''));
-    if (has) box.append(cbtn('По центру', () => { L.iz = 0; L.ix = 0; L.iy = 0; fit(L); dirty = true; }));
+    if (S.cutBusy){ main.append(hintEl('Ищу контур…')); return; }
+    if (has && !cut) main.append(cbtn('✨ Обвести', () => { S.ctxOpen = { id: L.id, g: 'cut' }; startCut(L, 'new'); }, 'accent'));
+    if (cut) main.append(groupBtn(L, 'cut', '✨ Обводка'));
     const fr = frameOf(L);
-    box.append(cbtn('Без рамки', () => { setFrame(L, 'none'); dirty = true; refreshCtx(); }, fr==='none' ? 'on':''),
-               cbtn('Рамка', () => { setFrame(L, 'white'); dirty = true; refreshCtx(); }, fr==='white' ? 'on':''),
-               cbtn('Волны', () => { setFrame(L, 'wave'); dirty = true; refreshCtx(); }, fr==='wave' ? 'on':''));
-    if (fr !== 'none') box.append(cslider('Толщина', 6, 80, frameW(L), v => { L.bw = v; }));
-    if (fr === 'wave') box.append(cslider('Волны', 4, 30, L.waves || 10, v => { L.waves = v; }));
-    if (!L.locked) box.append(cbtn('Выше', () => move(L, 1)), cbtn('Ниже', () => move(L, -1)));
-    if (has) box.append(cbtn('Убрать фото', () => { S.pool[L.slot] = null; dirty = true; refreshCtx(); }, 'del'));
+    main.append(groupBtn(L, 'frame', fr === 'none' ? 'Рамка' : fr === 'wave' ? 'Рамка: волны' : 'Рамка: белая'));
+    main.append(cbtn(has ? 'Заменить фото' : 'Выбрать фото', () => pickSlot(L.slot)));
+    if (has) main.append(cbtn('По центру', () => { L.iz = 0; L.ix = 0; L.iy = 0; L.below = false; fit(L); dirty = true; }));
+    if (!L.locked) main.append(cbtn('Двигать рамку', () => { S.inner = false; refreshCtx(); dirty = true; }, !S.inner ? 'on':''), cbtn('Двигать фото', () => { S.inner = true; refreshCtx(); dirty = true; }, S.inner ? 'on':''));
+    if (!L.locked) main.append(cbtn('Выше', () => move(L, 1)), cbtn('Ниже', () => move(L, -1)));
+    if (has) main.append(cbtn('Убрать фото', () => { S.pool[L.slot] = null; dirty = true; refreshCtx(); }, 'del'));
+
+    if (cut && isOpen(L, 'cut')){
+      crow('sub').append(
+        cbtn('Наклейка', () => { cut.mode = 'sticker'; dirty = true; refreshCtx(); }, cut.mode==='sticker' ? 'on':''),
+        cbtn('Линия', () => { cut.mode = 'line'; dirty = true; refreshCtx(); }, cut.mode==='line' ? 'on':''),
+        cbtn('+ Ещё предмет', () => startCut(L, 'add')), cbtn('− Убрать лишнее', () => startCut(L, 'sub')),
+        cbtn('Убрать обводку', () => { L.cut = null; S.ctxOpen = null; dirty = true; refreshCtx(); }, 'del'));
+      const r = crow('sub sub2');
+      if (cut.mode === 'sticker') r.append(
+        cbtn('С фоном фото', () => { cut.keepBg = true; dirty = true; refreshCtx(); }, cut.keepBg ? 'on':''),
+        cbtn('Без фона', () => { cut.keepBg = false; dirty = true; refreshCtx(); }, !cut.keepBg ? 'on':''));
+      r.append(cslider('Толщина', 4, 80, cut.width, v => { cut.width = v; }),
+        cswatches(['#ffffff', '#141414', '#ff5a1f', '#ff6f9f', '#ffd23f', '#3fa9ff'], cut.color, v => { cut.color = v; dirty = true; refreshCtx(); }));
+    }
+    if (isOpen(L, 'frame')){
+      crow('sub').append(cbtn('Без рамки', () => { setFrame(L, 'none'); dirty = true; refreshCtx(); }, fr==='none' ? 'on':''),
+        cbtn('Белая', () => { setFrame(L, 'white'); dirty = true; refreshCtx(); }, fr==='white' ? 'on':''),
+        cbtn('Волны', () => { setFrame(L, 'wave'); dirty = true; refreshCtx(); }, fr==='wave' ? 'on':''));
+      if (fr !== 'none'){ const r = crow('sub sub2'); r.append(cslider('Толщина', 6, 80, frameW(L), v => { L.bw = v; }));
+        if (fr === 'wave') r.append(cslider('Волны', 4, 30, L.waves || 10, v => { L.waves = v; })); }
+    }
   } else {
-    if (L.type==='text') box.append(cbtn('Изменить текст', () => { openTab('text'); setTimeout(() => $('#txt').focus(), 50); }));
-    if (L.type==='sticker') box.append(cbtn('Отразить', () => { L.flip = !L.flip; dirty = true; }));
-    box.append(cbtn('Копия', () => { const c = { ...L, id: uid++, x: L.x + 40, y: L.y + 40 }; S.layers.push(c); select(c); }));
-    box.append(cbtn('Выше', () => move(L, 1)), cbtn('Ниже', () => move(L, -1)));
-    box.append(cbtn('Удалить', () => removeLayer(L), 'del'));
+    if (L.type==='text') main.append(cbtn('Изменить текст', () => { openTab('text'); setTimeout(() => $('#txt').focus(), 50); }));
+    if (L.type==='sticker') main.append(cbtn('Отразить', () => { L.flip = !L.flip; dirty = true; }));
+    main.append(cbtn('Копия', () => { const c = { ...L, id: uid++, x: L.x + 40, y: L.y + 40 }; S.layers.push(c); select(c); }));
+    main.append(cbtn('Выше', () => move(L, 1)), cbtn('Ниже', () => move(L, -1)));
+    main.append(cbtn('Удалить', () => removeLayer(L), 'del'));
   }
 }
 
