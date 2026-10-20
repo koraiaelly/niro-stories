@@ -222,9 +222,7 @@ header .btn.armed .lbltxt{display:inline!important}
 
   <div class="stage" id="stage"><canvas id="cv" aria-label="Холст сторис"></canvas>
     <div class="drawbar" id="drawbar" hidden>
-      <button id="dUndo" aria-label="Отменить линию"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
       <button id="dErase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8H7Z"/><path d="M10 21h11"/></svg><span>Ластик</span></button>
-      <button id="dDone" class="done">Готово</button>
     </div>
     <div class="zoombar" role="group" aria-label="Масштаб холста">
       <button id="zOut" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -893,9 +891,7 @@ function setDraw(on){
   else { D.erase = false; }
   $('#drawbar').hidden = !on; $('#dErase').setAttribute('aria-pressed', String(D.erase)); dirty = true;
 }
-$('#dUndo').onclick = () => undo();
 $('#dErase').onclick = () => { D.erase = !D.erase; $('#dErase').setAttribute('aria-pressed', String(D.erase)); };
-$('#dDone').onclick = () => openTab('layout');
 $('#rBrush').value = D.size; $('#oBrush').textContent = D.size;
 $('#rStab').value = D.stab; $('#oStab').textContent = D.stab + '%';
 $('#rBrush').addEventListener('input', e => { D.size = +e.target.value; $('#oBrush').textContent = D.size; });
