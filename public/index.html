@@ -174,7 +174,12 @@ textarea#txt{width:100%;min-height:58px;resize:vertical;border:1px solid var(--l
 header .btn.ghost{display:inline-flex;align-items:center;gap:6px}
 header .ico{width:18px;height:18px;display:none}
 header .btn.armed .lbltxt{display:inline!important}
-@media (max-width:370px){ .brand small{display:none} header .ico{display:block} header .lbltxt{display:none} }
+.hist{display:flex;gap:2px;flex:none}
+.hbtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;padding:0}
+.hbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn:disabled{opacity:.35;cursor:default}
+@media (max-width:440px){ .brand small{display:none} header .ico{display:block} header .lbltxt{display:none} }
+@media (max-width:360px){ .brand{font-size:13px} header .btn.primary{padding-inline:11px} }
 @media (min-width:900px){
   .app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr)}
   header{grid-column:1 / -1}
@@ -207,6 +212,10 @@ header .btn.armed .lbltxt{display:inline!important}
       <div class="menu" id="meMenu" hidden><button id="btnLogout">Выйти</button></div>
     </div>
     <div class="brand">Niro Сторис<small>1080 × 1920 · Instagram Stories</small></div>
+    <div class="hist">
+      <button class="hbtn" id="btnUndo" aria-label="Отменить" title="Отменить (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="hbtn" id="btnRedo" aria-label="Повторить" title="Повторить (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    </div>
     <button class="btn ghost warn" id="btnClear" aria-label="Очистить"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbltxt">Очистить</span></button>
     <button class="btn primary" id="btnExport">Сохранить</button>
   </header>
@@ -357,10 +366,10 @@ const BASE = [
   svg('0 0 100 100',512,512,`<path d="M50 88C20 66 7 47 13 30 19 14 41 11 50 28 59 11 81 14 87 30 93 47 80 66 50 88Z" fill="#ff4f6d" stroke="#fff" stroke-width="3"/><path d="M28 30c3-6 9-8 14-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`),
   svg('0 0 100 100',512,512,`<path d="M42 6C45 34 52 41 80 44 52 47 45 54 42 82 39 54 32 47 4 44 32 41 39 34 42 6Z" fill="#ffd23f"/><path d="M80 58C81 70 84 73 96 74 84 75 81 78 80 90 79 78 76 75 64 74 76 73 79 70 80 58Z" fill="#ffd23f"/>`),
   svg('0 0 240 110',480,220,`<rect x="4" y="4" width="232" height="102" rx="51" fill="#1d1d1f"/><text x="120" y="74" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="54" fill="#fff">ДО</text>`),
-  svg('0 0 340 110',680,220,`<rect x="4" y="4" width="332" height="102" rx="51" fill="#ff6f9f"/><text x="170" y="74" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="52" fill="#fff">ПОСЛЕ</text>`),
+  svg('0 0 340 110',680,220,`<rect x="4" y="4" width="332" height="102" rx="51" fill="#ff6f9f"/><text x="170" y="74" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="52" fill="#fff">ПІСЛЯ</text>`),
   svg('0 0 120 80',480,320,`<g fill="#ff6f9f" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M60 40 14 10C6 6 2 12 4 22L8 58C10 68 16 72 24 66Z"/><path d="M60 40 106 10C114 6 118 12 116 22L112 58C110 68 104 72 96 66Z"/><circle cx="60" cy="40" r="13"/></g>`),
   svg('0 0 120 120',480,480,`<path d="M18 92C30 46 64 24 98 26" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M18 92C30 46 64 24 98 26" fill="none" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M80 12 104 26 84 44" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 12 104 26 84 44" fill="none" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`),
-  svg('0 0 400 110',800,220,`<rect x="4" y="4" width="392" height="102" rx="20" fill="#fff" stroke="#1d1d1f" stroke-width="6"/><text x="200" y="70" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="44" fill="#1d1d1f">Записаться →</text>`),
+  svg('0 0 400 110',800,220,`<rect x="4" y="4" width="392" height="102" rx="20" fill="#fff" stroke="#1d1d1f" stroke-width="6"/><text x="200" y="70" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="44" fill="#1d1d1f">Записатися →</text>`),
   svg('0 0 120 120',480,480,`<path d="M60 4 72 30 100 20 92 48 118 60 92 72 100 100 72 90 60 116 48 90 20 100 28 72 2 60 28 48 20 20 48 30Z" fill="#3fd38f"/><text x="60" y="71" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="28" fill="#08311f">NEW</text>`),
 ];
 const NIRO = [
@@ -631,7 +640,50 @@ function render(c, k, exporting){
   drawSelection(c);
   c.restore();
 }
-function loop(){ if (dirty){ dirty=false; render(ctx, V.dpr, false); } requestAnimationFrame(loop); }
+function loop(){ if (dirty){ dirty=false; render(ctx, V.dpr, false); histTouch(); } requestAnimationFrame(loop); }
+/* ---------- undo / redo for the whole story ---------- */
+const Hs = { undo: [], redo: [], cur: null, curKey: '', t: 0, ready: false };
+const oids = new WeakMap(); let oidN = 0;
+const oid = o => { if (!oids.has(o)) oids.set(o, ++oidN); return '#' + oids.get(o); };
+const cloneLayer = L => ({ ...L, cut: L.cut ? { ...L.cut } : L.cut });
+function snapState(){
+  return { layers: S.layers.map(cloneLayer), pool: [...S.pool], bg: S.bg, bgImg: S.bgImg ? { ...S.bgImg } : null, bgDim: S.bgDim || 0,
+    count: S.count, preset: S.preset, free: S.free, gap: S.gap, margin: S.margin, radius: S.radius };
+}
+function stateKey(sn){
+  return JSON.stringify(sn, function(k, v){
+    if (k === 'gfx' || k === 'mc' || k === 'id' || k === 'img') return undefined;
+    if ((k === 'w' || k === 'h') && this.type === 'text') return undefined;   // text size is measured, not edited
+    if (v && typeof v === 'object' && !Array.isArray(v) && (v instanceof HTMLCanvasElement || v instanceof HTMLImageElement || k === 'm')) return oid(v);
+    if (typeof v === 'number') return Math.round(v*100)/100;
+    return v;
+  });
+}
+function histReset(){ Hs.cur = snapState(); Hs.curKey = stateKey(Hs.cur); Hs.undo = []; Hs.redo = []; Hs.ready = true; histUI(); }
+// a change is recorded once things settle: no finger on the canvas and nothing changed for a moment
+function histTouch(){ if (!Hs.ready) return; clearTimeout(Hs.t); Hs.t = setTimeout(histCommit, 350); }
+function histCommit(){
+  if (!Hs.ready || P.size || S.cutBusy || D.cur || S.layers.some(l => l.type === 'sticker' && !l.img)) { histTouch(); return; }
+  const sn = snapState(), key = stateKey(sn); if (key === Hs.curKey) return;
+  Hs.undo.push(Hs.cur); if (Hs.undo.length > 60) Hs.undo.shift(); Hs.redo = []; Hs.cur = sn; Hs.curKey = key; histUI();
+}
+function histApply(sn){
+  S.layers = sn.layers.map(cloneLayer); S.pool = [...sn.pool]; S.bg = sn.bg; S.bgImg = sn.bgImg ? { ...sn.bgImg } : null; S.bgDim = sn.bgDim;
+  Object.assign(S, { count: sn.count, preset: sn.preset, free: sn.free, gap: sn.gap, margin: sn.margin, radius: sn.radius, sel: null, inner: false, cutMode: null });
+  Hs.cur = sn; Hs.curKey = stateKey(sn);
+  $('#rDim').value = S.bgDim; $('#oDim').textContent = S.bgDim + '%';
+  syncBg(); syncBgPhoto(); syncTextEditor(); refreshUI(); dirty = true; histUI();
+}
+function undo(){ clearTimeout(Hs.t); histCommit(); if (!Hs.undo.length) return; Hs.redo.push(Hs.cur); histApply(Hs.undo.pop()); }
+function redo(){ clearTimeout(Hs.t); histCommit(); if (!Hs.redo.length) return; Hs.undo.push(Hs.cur); histApply(Hs.redo.pop()); }
+function histUI(){ $('#btnUndo').disabled = !Hs.undo.length; $('#btnRedo').disabled = !Hs.redo.length; }
+$('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.target.matches('input,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
+  else if ((k === 'z' && e.shiftKey) || k === 'y'){ e.preventDefault(); redo(); }
+});
 function centerView(){ V.ox = (V.sw - W*V.f*V.z)/2; V.oy = (V.sh - H*V.f*V.z)/2; }
 function resize(){
   const st = $('#stage').getBoundingClientRect(); const pad = 24;
@@ -830,7 +882,7 @@ function finishStroke(){
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0+x1)/2, cy = (y0+y1)/2;
   const L = { id: uid++, type:'draw', x: cx, y: cy, w: x1-x0 + D.size, h: y1-y0 + D.size, rot: 0, k: 1, color: D.color, size: D.size,
     pts: pts.map(q => [Math.round((q[0]-cx)*10)/10, Math.round((q[1]-cy)*10)/10]) };
-  S.layers.push(L); D.made.push(L); dirty = true;
+  S.layers.push(L); dirty = true;
 }
 function eraseAt(p){
   for (let i = S.layers.length-1; i >= 0; i--){ const L = S.layers[i];
@@ -841,7 +893,7 @@ function setDraw(on){
   else { D.erase = false; }
   $('#drawbar').hidden = !on; $('#dErase').setAttribute('aria-pressed', String(D.erase)); dirty = true;
 }
-$('#dUndo').onclick = () => { while (D.made.length){ const L = D.made.pop(); const i = S.layers.indexOf(L); if (i >= 0){ S.layers.splice(i, 1); dirty = true; return; } } toast('Отменять нечего'); };
+$('#dUndo').onclick = () => undo();
 $('#dErase').onclick = () => { D.erase = !D.erase; $('#dErase').setAttribute('aria-pressed', String(D.erase)); };
 $('#dDone').onclick = () => openTab('layout');
 $('#rBrush').value = D.size; $('#oBrush').textContent = D.size;
@@ -957,7 +1009,7 @@ async function runCut(L, q){
     if (prev && op !== 'new'){ const n = resampleMask(m, prev.m.w, prev.m.h);
       const a = new Uint8Array(n.a.length); for (let i = 0; i < a.length; i++) a[i] = op === 'add' ? (prev.m.a[i] | n.a[i]) : (prev.m.a[i] & (1 - n.a[i])); mask = { w: n.w, h: n.h, a };
     }
-    L.cut = { src: im.src, m: mask, mc: maskCanvas(mask), mode: prev?.mode || 'sticker', keepBg: prev?.keepBg ?? false, color: prev?.color || '#ffffff', width: prev?.width || 22, ver: (prev?.ver || 0) + 1 };
+    L.cut = { src: im.src, m: mask, mc: maskCanvas(mask), mode: 'sticker', keepBg: prev?.keepBg ?? true, color: prev?.color || '#ffffff', width: prev?.width || 22, ver: (prev?.ver || 0) + 1 };
     done = true;
     toast(op !== 'new' ? (op === 'add' ? 'Добавила. Можно нажать ещё или «Готово»' : 'Убрала. Можно нажать ещё или «Готово»') : segMode === 'ai' ? 'Готово. Чтобы обвести ещё предмет, нажмите «+ Ещё предмет»' : 'Готово в упрощённом режиме: контур найден по цвету. Полное распознавание работает в опубликованной версии.', segMode === 'ai' ? 1500 : 4500);
   } catch(e){ console.error(e); toast('Не получилось найти контур. Попробуйте ещё раз.'); }
@@ -1080,11 +1132,11 @@ function textSticker({ text, bg, fg, stroke, radius, size=96, padX=70, h=184 }){
 function bookSticker(){
   const size = 84, h = 184, padX = 70, icon = 76, gap = 30, lw = 12;
   const m = document.createElement('canvas').getContext('2d'); m.font = `500 ${size}px Montserrat, sans-serif`;
-  const tw = m.measureText('Записаться').width;
+  const tw = m.measureText('Записатися').width;
   const c = document.createElement('canvas'); c.width = Math.ceil(padX*2 + tw + gap + icon); c.height = h; const x = c.getContext('2d');
   rr(x, lw/2, lw/2, c.width - lw, h - lw, 40); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = lw; x.strokeStyle = '#1d1d1f'; x.stroke();
   x.font = `500 ${size}px Montserrat, sans-serif`; x.fillStyle = '#1d1d1f'; x.textAlign = 'left'; x.textBaseline = 'middle';
-  x.fillText('Записаться', padX, h/2 + size*.04);
+  x.fillText('Записатися', padX, h/2 + size*.04);
   // paper-plane icon, drawn as vector so it stays sharp
   x.save(); x.translate(padX + tw + gap, (h - icon)/2); x.scale(icon/24, icon/24);
   x.lineWidth = 2; x.lineJoin = 'round'; x.lineCap = 'round'; x.strokeStyle = '#1d1d1f';
@@ -1102,7 +1154,7 @@ function burstSticker(){
 async function buildTextStickers(){
   try{ await document.fonts.load('500 96px Montserrat'); } catch {}
   BASE[4] = textSticker({ text:'ДО', bg:'#1d1d1f', fg:'#ffffff' });
-  BASE[5] = textSticker({ text:'ПОСЛЕ', bg:'#ff6f9f', fg:'#ffffff' });
+  BASE[5] = textSticker({ text:'ПІСЛЯ', bg:'#ff6f9f', fg:'#ffffff' });
   BASE[8] = bookSticker();
   BASE[9] = burstSticker();
 }
@@ -1110,7 +1162,7 @@ async function buildTextStickers(){
 /* ---------- text ---------- */
 const TEXT_COLORS = ['#ffffff','#141414','#ff6f9f','#ff4f6d','#ffd23f','#3fd38f','#3fa9ff','#8b5cf6','#c69c6d'];
 function addText(){
-  const L = { id: uid++, type:'text', text:'Стрижка недели', x: W/2, y: H*0.82, rot: 0, size: 76, weight: 500, style:'capsule', color:'#ffffff' };
+  const L = { id: uid++, type:'text', text:'Стрижка тижня', x: W/2, y: H*0.82, rot: 0, size: 76, weight: 500, style:'capsule', color:'#ffffff' };
   textBox(L); S.layers.push(L); select(L); setTimeout(() => { $('#txt').focus(); $('#txt').select(); }, 50);
 }
 $('#btnAddText').onclick = addText;
@@ -1269,15 +1321,11 @@ function renderCtx(L){
 
     if (cut && isOpen(L, 'cut')){
       crow('sub').append(
-        cbtn('Наклейка', () => { cut.mode = 'sticker'; dirty = true; refreshCtx(); }, cut.mode==='sticker' ? 'on':''),
-        cbtn('Линия', () => { cut.mode = 'line'; dirty = true; refreshCtx(); }, cut.mode==='line' ? 'on':''),
+        cbtn('С фоном фото', () => { cut.keepBg = true; dirty = true; refreshCtx(); }, cut.keepBg ? 'on':''),
+        cbtn('Без фона', () => { cut.keepBg = false; dirty = true; refreshCtx(); }, !cut.keepBg ? 'on':''),
         cbtn('+ Ещё предмет', () => startCut(L, 'add')), cbtn('− Убрать лишнее', () => startCut(L, 'sub')),
         cbtn('Убрать обводку', () => { L.cut = null; S.ctxOpen = null; dirty = true; refreshCtx(); }, 'del'));
-      const r = crow('sub sub2');
-      if (cut.mode === 'sticker') r.append(
-        cbtn('С фоном фото', () => { cut.keepBg = true; dirty = true; refreshCtx(); }, cut.keepBg ? 'on':''),
-        cbtn('Без фона', () => { cut.keepBg = false; dirty = true; refreshCtx(); }, !cut.keepBg ? 'on':''));
-      r.append(cslider('Толщина', 4, 80, cut.width, v => { cut.width = v; }),
+      crow('sub sub2').append(cslider('Толщина', 4, 80, cut.width, v => { cut.width = v; }),
         cswatches(['#ffffff', '#141414', '#ff5a1f', '#ff6f9f', '#ffd23f', '#3fa9ff'], cut.color, v => { cut.color = v; dirty = true; refreshCtx(); }));
     }
     if (isOpen(L, 'frame')){
@@ -1374,7 +1422,7 @@ async function boot(){
   renderMy(); syncBg(); renderBgs();
   applyPreset('2-tilt');
   buildTextStickers().then(() => { renderBase(); thumbCache.clear(); renderTpl(); });
-  syncTextEditor(); refreshUI(); renderTpl(); dirty = true;
+  syncTextEditor(); refreshUI(); renderTpl(); dirty = true; histReset();
   document.fonts?.load('900 40px Montserrat').then(() => dirty = true);
   document.fonts?.ready.then(() => dirty = true);
   resize(); requestAnimationFrame(loop);
@@ -1419,15 +1467,15 @@ function sceneFromPreset(id, extras=[], bg='#f6dfe6'){
 const BASE_TPL = [
   { id:'b-empty', name:'Пустой', scene: () => sceneFromPreset('2-tilt') },
   { id:'b-before', name:'До / После', scene: () => sceneFromPreset('2-tilt', [
-    { type:'text', text:'Стрижка недели', x:540, y:140, rot:0, size:84, weight:500, style:'plain', color:'#141414' },
+    { type:'text', text:'Стрижка тижня', x:540, y:140, rot:0, size:84, weight:500, style:'plain', color:'#141414' },
     { type:'sticker', ref:'base:4', x:250, y:330, w:240, h:110, rot:-0.09, flip:false },
     { type:'sticker', ref:'base:5', x:820, y:1720, w:330, h:107, rot:0.07, flip:false } ]) },
   { id:'b-book', name:'Запись открыта', scene: () => sceneFromPreset('1-card', [
-    { type:'text', text:'Запись открыта', x:540, y:1610, rot:0, size:80, weight:500, style:'capsule', color:'#141414' },
+    { type:'text', text:'Запис відкрито', x:540, y:1610, rot:0, size:80, weight:500, style:'capsule', color:'#141414' },
     { type:'sticker', ref:'base:8', x:540, y:1770, w:420, h:116, rot:0, flip:false },
     { type:'sticker', ref:'base:0', x:900, y:330, w:200, h:200, rot:0.3, flip:false } ], '#efece8') },
   { id:'b-new', name:'Новый образ', scene: () => sceneFromPreset('3-top', [
-    { type:'text', text:'Новый образ', x:540, y:110, rot:0, size:72, weight:500, style:'capsule-ring', color:'#ffffff' },
+    { type:'text', text:'Новий образ', x:540, y:110, rot:0, size:72, weight:500, style:'capsule-ring', color:'#ffffff' },
     { type:'sticker', ref:'base:9', x:900, y:1130, w:230, h:230, rot:0.2, flip:false } ], '#141414') },
 ];
 function savedList(){ return T.list; }
