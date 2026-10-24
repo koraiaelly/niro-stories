@@ -134,6 +134,8 @@ input[type=range]{accent-color:var(--accent);width:100%}
 textarea#txt{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-family:"Montserrat",sans-serif;font-weight:500;font-size:16px}
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none}
 .sw.on{outline:3px solid var(--accent);outline-offset:2px}
+.auto{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--muted);flex:none}
+.auto.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw.pick{position:relative;overflow:hidden;background:conic-gradient(#ff5d7e,#ffcf3f,#3fd38f,#3fa9ff,#a97bff,#ff5d7e)}
 .sw.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 
@@ -319,7 +321,12 @@ header .btn.armed .lbltxt{display:inline!important}
         <span class="lbl">Начертание</span>
         <div class="seg wrap" id="weightSeg"><button data-v="300">Light</button><button data-v="400">Regular</button><button data-v="500">Medium</button><button data-v="700">Bold</button><button data-v="900">Black</button></div>
         <label class="slider">Размер<input type="range" id="rSize" min="28" max="200" step="2"><output id="oSize"></output></label>
+        <span class="lbl" id="colLbl">Цвет</span>
         <div class="row" id="textColors"></div>
+        <div id="tcolBlock" style="display:flex;flex-direction:column;gap:12px">
+          <span class="lbl">Цвет текста</span>
+          <div class="row" id="textInkColors"><button class="auto" id="tcolAuto">Авто</button></div>
+        </div>
       </div>
       <p class="note" id="textHint">Выберите подпись на холсте, чтобы изменить её.</p>
     </section>
@@ -625,6 +632,10 @@ function drawCurved(c, L){
   if (L.style === 'outline'){ c.lineJoin = 'round'; c.lineWidth = L.size*thick(L)/200; c.strokeStyle = contrast(L.color); each(ch => c.strokeText(ch, 0, 0)); c.fillStyle = L.color; each(ch => c.fillText(ch, 0, 0)); }
   else { c.save(); if (L.shadow !== false){ c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = L.size*.15; c.shadowOffsetY = L.size*.04; } c.fillStyle = L.color; each(ch => c.fillText(ch, 0, 0)); c.restore(); }
 }
+// text colour inside a shape: chosen by the user, or picked automatically to read well
+const FILLED = { pill:1, capsule:1, 'capsule-ring':1, wave:1 }, LINED = { 'capsule-line':1, 'wave-line':1 };
+const hasShape = L => !!(FILLED[L.style] || LINED[L.style]);
+const inkOf = L => L.tcolor || (FILLED[L.style] ? contrast(L.color) : L.color);
 function drawLayer(c, L, exporting, pool){
   c.save(); c.translate(L.x, L.y); c.rotate(L.rot);
   if (L.type==='photo'){
@@ -683,13 +694,12 @@ function drawLayer(c, L, exporting, pool){
       if (st==='capsule'){ c.fillStyle = L.color; rr(c, bx, by, bw, bh, bh/2); c.fill(); }
       if (st==='capsule-ring'){ const g = L.size*.1 + lw/2;
         c.fillStyle = L.color; rr(c, bx, by, bw, bh, bh/2); c.fill();
-        c.lineWidth = lw; c.strokeStyle = contrast(L.color); rr(c, bx+g, by+g, bw-2*g, bh-2*g, (bh-2*g)/2); c.stroke(); }
+        c.lineWidth = lw; c.strokeStyle = inkOf(L); rr(c, bx+g, by+g, bw-2*g, bh-2*g, (bh-2*g)/2); c.stroke(); }
       if (st==='capsule-line'){ c.lineWidth = lw; c.strokeStyle = L.color; rr(c, bx+lw/2, by+lw/2, bw-lw, bh-lw, (bh-lw)/2); c.stroke(); }
     });
     m.lines.forEach((s, i) => {
       const cx = lineX(L, m, i), cy = top + m.lh*i + m.lh/2 + L.size*.04;
-      if (st==='pill' || st==='capsule' || st==='capsule-ring' || st==='wave'){ c.fillStyle = contrast(L.color); c.fillText(s, cx, cy); }
-      else if (st==='capsule-line' || st==='wave-line'){ c.fillStyle = L.color; c.fillText(s, cx, cy); }
+      if (st==='pill' || st==='capsule' || st==='capsule-ring' || st==='wave' || st==='capsule-line' || st==='wave-line'){ c.fillStyle = inkOf(L); c.fillText(s, cx, cy); }
       else if (st==='outline'){ c.lineJoin='round'; c.lineWidth = lw; c.strokeStyle = contrast(L.color); c.strokeText(s, cx, cy); c.fillStyle = L.color; c.fillText(s, cx, cy); }
       else { c.save(); if (L.shadow !== false){ c.shadowColor='rgba(0,0,0,.18)'; c.shadowBlur=L.size*.15; c.shadowOffsetY=L.size*.04; } c.fillStyle=L.color; c.fillText(s, cx, cy); c.restore(); }
     });
@@ -1351,6 +1361,10 @@ function syncTextEditor(){
   $('#rBend').value = L.bend ?? 40; $('#oBend').textContent = L.bend ?? 40;
   [...$('#weightSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.v===+L.weight || (+L.weight===800 && b.dataset.v==='700')));
   [...$('#textColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c===L.color));
+  const shp = hasShape(L); $('#tcolBlock').hidden = !shp;
+  $('#colLbl').textContent = FILLED[L.style] ? 'Цвет плашки' : LINED[L.style] ? 'Цвет контура' : 'Цвет';
+  $('#tcolAuto').classList.toggle('on', !L.tcolor);
+  [...$('#textInkColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c === L.tcolor));
 }
 $('#txt').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.text = e.target.value; dirty = true; });
 $('#rSize').addEventListener('input', e => { const L = S.sel; if (L?.type!=='text') return; L.size = +e.target.value; $('#oSize').textContent = L.size; dirty = true; });
@@ -1372,6 +1386,9 @@ function swatches(box, colors, onPick, withPicker){
 swatches($('#drawColors'), ['#ff5a1f', '#ffffff', '#141414', '#ff6f9f', '#ffd23f', '#3fd38f', '#3fa9ff', '#8b5cf6'], c => { D.color = c; [...$('#drawColors').querySelectorAll('.sw:not(.pick)')].forEach(b => b.classList.toggle('on', b.dataset.c === c)); }, true);
 $('#drawColors .sw')?.classList.add('on');
 swatches($('#textColors'), TEXT_COLORS, c => { const L = S.sel; if (L?.type!=='text') return; L.color = c; syncTextEditor(); dirty = true; }, true);
+(() => { const auto = $('#tcolAuto');   // swatches() clears the row, so put the "Авто" chip back first
+  swatches($('#textInkColors'), TEXT_COLORS, c => { const L = S.sel; if (L?.type!=='text') return; L.tcolor = c; syncTextEditor(); dirty = true; }, true);
+  $('#textInkColors').prepend(auto); auto.onclick = () => { const L = S.sel; if (L?.type!=='text') return; delete L.tcolor; syncTextEditor(); dirty = true; }; })();
 
 /* ---------- background ---------- */
 const BG_COLORS = ['#f6dfe6','#fbe9d7','#fff6d6','#dff3e8','#dcecf8','#e8e1f7','#ffffff','#efece8','#d9cbbd','#2b2b2b','#141414','#ff6f9f'];
@@ -1619,7 +1636,7 @@ function sceneOf(){
       ? { type:'slots', x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), k:+(L.k||1).toFixed(4), title:L.title, icon:L.icon, days:L.days }
       : L.type==='draw'
       ? { type:'draw', x:r1(L.x), y:r1(L.y), w:r1(L.w), h:r1(L.h), rot:+L.rot.toFixed(4), k:+(L.k||1).toFixed(4), color:L.color, size:L.size, pts:L.pts }
-      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color, sw:L.sw, pad:L.pad, align:L.align, waves:L.waves, curve:L.curve, bend:L.bend, shadow:L.shadow, role:L.role }) };
+      : { type:'text', text:L.text, x:r1(L.x), y:r1(L.y), rot:+L.rot.toFixed(4), size:r1(L.size), weight:L.weight, style:L.style, color:L.color, tcolor:L.tcolor, sw:L.sw, pad:L.pad, align:L.align, waves:L.waves, curve:L.curve, bend:L.bend, shadow:L.shadow, role:L.role }) };
 }
 async function resolveRef(ref){
   if (!ref) throw 0;
