@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* One committed look: black-and-white on a dark ground. */
+@theme {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-ink: #f4f4f4;
+  --color-muted: #8a8a8a;
+  --color-line: #2a2a2a;
+  --color-accent: #ffffff;
+  --color-accent-ink: #0a0a0a;
+  --color-stage: #000000;
+  --color-chip: #1f1f1f;
+  --color-card: #1b1b1b;
+  --color-danger: #ff5a52;
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --breakpoint-wide: 900px;
+}
+
+@layer base {
+  :root { color-scheme: dark; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  [hidden] { display: none !important; }
+  html, body, #root { height: 100%; }
+  /* match the first version: browser-default line height, not Tailwind's 1.5 */
+  html, :host { line-height: normal; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  img { max-width: 100%; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  input[type=range] { accent-color: var(--color-accent); width: 100%; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+}
+
+/* side padding that respects the phone's notch */
+@utility gut {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@utility safe-sheet {
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, env(safe-area-inset-left, 0px));
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* a row of chips that scrolls sideways fades out at the edge, so it's clear there is more */
+@utility fade-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+@utility glass {
+  background: rgba(20, 20, 20, .88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
