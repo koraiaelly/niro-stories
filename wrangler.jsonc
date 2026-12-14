@@ -18,5 +18,14 @@
     "APP_USER": "niro"
   },
   // keep variables added in the dashboard when a new version is deployed
-  "keep_vars": true
+  "keep_vars": true,
+  // test versions of other branches (Worker Previews) use their own empty storage, never the salon's
+  "previews": {
+    "vars": {
+      "APP_USER": "niro"
+    },
+    "kv_namespaces": [
+      { "binding": "STORE", "id": "f9e36e0d066845018acf7dd6fac0328e" }
+    ]
+  }
 }
